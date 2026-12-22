@@ -52,9 +52,10 @@ const Ship = (() => {
     const lands = LD.on, v = calm || lands ? 0 : S.vel; c.v = D(c.v, v, 6, dt); c.b = D(c.b, S.boost, 4, dt); const sp = Math.min(1, Math.abs(c.v) + c.b), k = calm ? 60 : 5;
     c.x = D(c.x, lerp(rx, hx, h), k, dt); c.y = D(c.y, lerp(ry, hy, h), k, dt); c.s = D(c.s, lerp(rs, hs, h), k, dt); c.ry = D(c.ry, P[3], 4, dt); c.rx = D(c.rx, P[4], 4, dt); c.rz = D(c.rz, P[5], 4, dt); c.face = D(c.face, v < -.12 ? 1 : 0, 6, dt);
     c.mx = D(c.mx, calm || !w ? 0 : clamp(mouse.x - c.x * 2, -1.4, 1.4), 5, dt); c.my = D(c.my, calm || !w ? 0 : clamp(mouse.y - c.y * 2, -1.4, 1.4), 5, dt);
-    let tilt = lerp(.68, -.68, c.face), air = 1, fire = 1, gear = 0, ground = 0, q = 0; const len = Math.min(w ? W * .4 : W * .72, 580);
+    const UP = .17, rise = UP + Math.atan(Math.tan(-c.ry) * Math.sin(c.rx)); // UP: góc chếch mũi lên so với phương ngang (radian)
+    let tilt = lerp(rise, -rise, c.face), air = 1, fire = 1, gear = 0, ground = 0, q = 0; const len = Math.min(w ? W * .4 : W * .72, 580);
     if (lands) {
-      const old = LD.t; LD.t += dt; const e = clamp(LD.t / OUT, 0, 1), px = len / (px1 * SW) / (unit * .55); q = clamp((LD.t - OUT) / IN, 0, 1); ground = (.5 - (box.top + box.height * .5) / H) * vh; c.mx = c.my = 0; c.face = 0; tilt = .68;
+      const old = LD.t; LD.t += dt; const e = clamp(LD.t / OUT, 0, 1), px = len / (px1 * SW) / (unit * .55); q = clamp((LD.t - OUT) / IN, 0, 1); ground = (.5 - (box.top + box.height * .5) / H) * vh; c.mx = c.my = 0; c.face = 0; tilt = rise;
       if (LD.t < OUT) { c.x = lerp(LD.x0, .95, e ** 2.4); c.y = LD.y0 + .16 * e ** 2; }
       else {
         if (old < OUT) ribs.forEach(r => { r.hist.length = 0; });
