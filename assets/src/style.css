@@ -54,7 +54,7 @@ figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{f
 .gal button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center}.gal button svg{width:20px}.gal button[data-dir="-1"] svg{transform:scaleX(-1)}.gal button:disabled{opacity:.35;cursor:default}
 .xl{margin-inline:calc((100% - min(1100px,100vw - 2*var(--gut)))/2)}
 .gal ul{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start}
-.gal li{flex:none;width:calc((100% - 20px)/2);scroll-snap-align:start}.gal li .wait{width:100%}
+.gal li{flex:none;width:calc((100% - 20px)*var(--w,.5))}.gal li:nth-child(odd){scroll-snap-align:start}.gal li .wait{width:100%}
 
 .seg{display:flex;border:1px solid var(--line);border-radius:99px;padding:4px}.seg button{border:0;background:none;border-radius:99px;min-height:44px;padding:0 20px;font-size:15px}.seg [aria-pressed=true]{background:#fff;color:#0b2766;font-weight:700}
 .power{background:#071c4d;padding:clamp(20px,3vw,40px)}.houses{display:grid;gap:36px}
@@ -118,6 +118,6 @@ figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{f
  .hero{padding-top:34svh}.bg::after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,var(--bg))}
  #tl{grid-template-columns:repeat(6,1fr)}#tl .home{display:none}#tl a{padding:10px 2px 0}#tl b{font-size:14px}#tl span{font-size:12px}
 }
-@media(max-width:640px){.gal li{width:100%}}
+@media(max-width:640px){.gal li{width:100%;scroll-snap-align:start}}
 @media(max-width:560px){:root{--tl:60px}.gal h3{flex-basis:100%}.count{flex:1}#tl a{padding:8px 1px 0}#tl b{font-size:13px}#tl span{font-size:clamp(10px,2.75vw,12px);letter-spacing:-.01em;line-height:1.2;white-space:normal}.seg{width:100%}.seg button{flex:1;padding:0 8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

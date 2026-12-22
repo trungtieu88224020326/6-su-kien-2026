@@ -88,7 +88,7 @@
   /* Gallery */
   $$('.gal').forEach(g => {
     const ul = $('ul', g), li = $$('li', g), n = $('.count', g), [a, b] = $$('header button', g), at = k => li[k].offsetLeft - li[0].offsetLeft; let i = 0;
-    const per = () => Math.max(1, Math.round(ul.clientWidth / li[0].offsetWidth)); // số ảnh hiện cùng lúc: 2 trên máy tính, 1 trên điện thoại
+    const per = () => li[0].offsetWidth > ul.clientWidth * .9 ? 1 : 2; // số ảnh hiện cùng lúc: 2 trên máy tính, 1 trên điện thoại
     const show = () => {
       const p = per(), last = li.length - p; i = 0; li.forEach((e, k) => { if (at(k) <= ul.scrollLeft + e.offsetWidth * .5) i = k; }); i = Math.min(i, last);
       n.textContent = `${p > 1 ? `${i + 1}-${i + p}` : i + 1}/${li.length}`; a.disabled = i === 0; b.disabled = i >= last;

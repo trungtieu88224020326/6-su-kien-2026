@@ -27,9 +27,16 @@ def video(vid,label,s=None):
     v=f' data-video-id="{vid}"' if vid else ''
     return (f'<figure class="fig wide video"{v}><div class="player"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38"/><path d="M33 26v28l22-14z"/></svg>'
             f'<b>{label}</b><span>{"Video ID: "+vid if vid else "Khung chờ video"}</span></div>{cap(s) if s else ""}</figure>')
+def ratio(name):
+    try:
+        from PIL import Image
+        w,h=Image.open(f'assets/img/{name}.jpg').size; return w/h
+    except Exception: return 1.5
 def gallery(ev,ids,title):
+    # hai ảnh cạnh nhau cao bằng nhau: chia bề ngang theo tỷ lệ gốc, không cắt ảnh
+    r=[ratio(f'e{ev}-{k+1}') for k in range(len(ids))]; share=lambda k: r[k]/(r[k]+(r[k^1] if k^1<len(r) else r[k]))
     n=len(ids)
-    li=''.join(f'<li><figure class="fig">{img(f"e{ev}-{k+1}",strip(i),f"Ảnh {k+1}/{n}")}{cap(strip(i))}</figure></li>' for k,i in enumerate(ids))
+    li=''.join(f'<li style="--w:{share(k):.5f}"><figure class="fig">{img(f"e{ev}-{k+1}",strip(i),f"Ảnh {k+1}/{n}")}{cap(strip(i))}</figure></li>' for k,i in enumerate(ids))
     return (f'<section class="gal wide xl" aria-label="{title}"><header><h3>{title}</h3><span class="count" aria-live="polite">1-2/{n}</span>'
             f'<button type="button" data-dir="-1" aria-label="Ảnh trước">{ARW}</button><button type="button" data-dir="1" aria-label="Ảnh sau">{ARW}</button></header><ul tabindex="0">{li}</ul></section>')
 ARW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>'
