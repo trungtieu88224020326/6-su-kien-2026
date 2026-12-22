@@ -80,12 +80,8 @@
   $('[data-hint]').onclick = () => to(horizontal ? seg[0].read + seg[0].over : $('.brief').getBoundingClientRect().top + scrollY);
   const start = chs.findIndex(c => '#' + c.id === location.hash); if (start > 0) requestAnimationFrame(() => { const y = yOf(start); lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); });
 
-  /* Đếm ngược */
-  let busy = false; $('#go').onclick = async () => {
-    if (busy) return; busy = true; const c = $('#count'), wait = ms => new Promise(r => setTimeout(r, ms));
-    for (const s of calm ? [] : ['3', '2', '1', 'Khởi hành!']) { c.className = s.length > 1 ? 'word' : ''; c.textContent = s; Ship.set({ boost: { 3: .15, 2: .35, 1: .6 }[s] || 1 }); gsap.fromTo(c, { scale: 1.35, opacity: 0 }, { scale: 1, opacity: 1, duration: .28, ease: 'power3.out' }); await wait(s.length > 1 ? 620 : 720); }
-    gsap.to(c, { scale: 1.5, opacity: 0, duration: .4, onComplete() { c.textContent = ''; } }); goTo(1); await wait(1500); Ship.set({ boost: 0 }); busy = false;
-  };
+  /* Khởi hành: tăng tốc bay sang sự kiện đầu tiên */
+  $('#go').onclick = () => { Ship.set({ boost: 1 }); goTo(1); setTimeout(() => Ship.set({ boost: 0 }), 1500); };
 
   /* Gallery */
   $$('.gal').forEach(g => { const ul = $('ul', g), li = $$('li', g), n = $('.count', g), [a, b] = $$('header button', g); let i = 0;
@@ -130,13 +126,6 @@
   /* Đồ họa cầu Crimea: khung tự báo chiều cao; bản một tệp giải nén khi sắp tới */
   const gr = $$('.graphic iframe'); addEventListener('message', e => { const f = gr.find(f => f.contentWindow === e.source), h = e.data?.graphicHeight; if (f && h > 50 && h < 3000) f.style.height = h + 'px'; });
   const gio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; gio.unobserve(e.target); const d = e.target.dataset.doc; if (d) e.target.srcdoc = new TextDecoder().decode(Uint8Array.from(atob(d), c => c.charCodeAt(0))); }), { rootMargin: '100% 100%' }); gr.forEach(f => gio.observe(f));
-
-  /* YouTube: chỉ tải khi bấm */
-  $('[data-yt]').onclick = e => { const b = e.currentTarget, f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`; f.title = 'Video YouTube'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.referrerPolicy = 'strict-origin-when-cross-origin'; b.replaceWith(f); };
-
-  /* Bình luận mô phỏng */
-  const list = $('#clist'), all = store.get('cmt', []), put = c => { const l = document.createElement('li'), b = document.createElement('b'); b.textContent = c.name || 'Độc giả'; l.append(b, c.text); list.prepend(l); }; all.forEach(put);
-  $('#cmt').onsubmit = e => { e.preventDefault(); const f = e.target, c = { name: f.elements.name.value.trim(), text: f.elements.text.value.trim() }; if (!c.text) return; all.push(c); store.set('cmt', all); put(c); f.elements.text.value = ''; };
 
   document.fonts?.ready.then(() => { if (horizontal) { measure(); ScrollTrigger.refresh(); } });
 })();

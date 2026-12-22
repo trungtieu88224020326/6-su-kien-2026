@@ -51,14 +51,13 @@ hemi='''<section class="power wide" aria-labelledby="pw"><header><h3 id="pw">Cá
 <div class="seg" role="group" aria-label="Chọn thời điểm"><button type="button" data-t="0" aria-pressed="true">Trước bầu cử</button><button type="button" data-t="1" aria-pressed="false">Sau bầu cử</button></div></header>
 <div class="houses"><div data-house="s"></div><div data-house="h"></div></div>
 <p class="sr">Trước bầu cử: Thượng viện Cộng hòa 53, Dân chủ 47; Hạ viện Cộng hòa 220, Dân chủ 215. Sau bầu cử: Thượng viện Cộng hòa 44, Dân chủ 56; Hạ viện Cộng hòa 175, Dân chủ 260.</p></section>'''
-yt='''<figure class="fig wide yt"><div class="player"><button type="button" data-yt="3KbfTiPm2J0"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38"/><path d="M33 26v28l22-14z"/></svg><b>Phát video</b></button></div><figcaption><a href="https://www.youtube.com/watch?v=3KbfTiPm2J0" target="_blank" rel="noopener">Xem trên YouTube</a></figcaption></figure>'''
 cd=t(6); m=re.match(r'(.*?)(3…2…1…)(.*)$',cd)
 intro=f'''
 <section class="ch intro" id="mo-dau" data-n="0" aria-labelledby="h0">
 <div class="bg" aria-hidden="true"><img src="img/bg-0.jpg" alt=""></div><div class="shade" aria-hidden="true"></div>
 <div class="inner"><header class="hero"><div><h1 id="h0">{t(0)}</h1><p class="lead">{t(1).replace("LEAD: ","")}</p>
 <button type="button" class="hint" data-hint>Cuộn để gặp phi thuyền {ARW}</button></div></header>
-<div class="body brief"><div class="say"><p class="hello">{t(3)}</p>{p(4,5)}<p class="cd">{m[1]}<b>{m[2].replace("…","… ")}</b><em>{m[3]}</em></p>
+<div class="body brief"><div class="say"><p class="hello">{t(3)}</p>{p(4,5)}<p>{m[1].strip()}</p>
 <button type="button" class="go" id="go">Khởi hành {ARW}</button></div></div></div></section>'''
 c=[intro]
 c.append(chapter(1,'venezuela',7,
@@ -71,15 +70,12 @@ c.append(chapter(2,'iran',17,
 c.append(chapter(3,'nepal',44,
  p(45,46)+video('461141','Thảm họa lũ quét Nepal',P[48])+p(49,50)+p(51,cls='quote')+gallery(3,range(53,59),'Thảm họa qua ảnh')+poll('khi-hau-2027',60,(61,62)),'bg-3'))
 c.append(chapter(4,'bau-cu-my',63,
- '<div class="duo wide">'+fig('e4-1',strip(65),'Ảnh 1/2')+fig('e4-2',strip(66),'Ảnh 2/2')+'</div>'+p(67,68,69)+hemi+yt+
+ '<div class="duo wide">'+fig('e4-1',strip(65),'Ảnh 1/2')+fig('e4-2',strip(66),'Ảnh 2/2')+'</div>'+p(67,68,69)+hemi+
  p(89)+fig('e4-cnn',P[91],'Đồ họa','wide')+p(93,94),'bg-4'))
 c.append(chapter(5,'cau-crimea',95,
  p(97)+graphic('vitri','Vị trí cầu Crimea.','Đồ họa vị trí cầu Crimea')+p(98,99)+graphic('chiendich','Chiến dịch đánh sập cầu Crimea.','Đồ họa chiến dịch đánh sập cầu Crimea')+p(102,103,104)+gallery(5,range(107,115),'Cuộc chiến tầm xa qua ảnh'),'bg-5'))
-end=f'''<section class="end wide" aria-labelledby="hend"><h3 id="hend" class="sr">Câu hỏi của phi thuyền</h3><div class="ask"><div class="pilot" aria-hidden="true"></div><p>{t(129)}</p></div>
-<form id="cmt"><label for="cname">Tên của bạn</label><input id="cname" name="name" maxlength="60" autocomplete="nickname"><label for="ctext">Bình luận</label><textarea id="ctext" name="text" rows="4" maxlength="1000" required data-lenis-prevent></textarea>
-<div class="row"><button type="submit" class="go">Gửi bình luận</button><small>Bản mô phỏng: bình luận chỉ lưu trên trình duyệt này.</small></div></form><ol id="clist" data-lenis-prevent></ol></section>
-<nav class="rel wide" aria-labelledby="hrel"><h3 id="hrel">Bài viết liên quan</h3><a href="{P[131]}" target="_blank" rel="noopener">Phía sau những hình ảnh ấn tượng năm 2026</a><a href="{P[132]}" target="_blank" rel="noopener">Nhà tiên tri Nostradamus dự đoán thế giới năm 2027</a></nav>
-<p class="by wide">{t(133)}</p>'''
+end=f'''<section class="end" aria-labelledby="hend"><h3 id="hend" class="sr">Câu hỏi của phi thuyền</h3><p>{t(129)}</p>
+<div class="field" aria-hidden="true"><i class="far"></i><div class="strip"><i></i></div></div></section>'''
 c.append(chapter(6,'thuong-dinh',115,
  fig('e6-1',P[117],'Ảnh 1/2','wide')+p(119,120,121)+fig('e6-2',P[123],'Ảnh 2/2','wide')+p(125,126)+p(127,cls='quote')+end,'bg-6'))
 marks=[('venezuela','03/01','Venezuela'),('iran','28/02','Iran'),('nepal','26/08','Nepal'),('bau-cu-my','03/11','Bầu cử Mỹ'),('cau-crimea','17/11','Cầu Crimea'),('thuong-dinh','19/11','Thượng đỉnh 3 bên')]
@@ -92,7 +88,7 @@ def page(css,js): return f'''<!DOCTYPE html>
 {css}</head><body><a class="skip" href="#venezuela">Tới sự kiện đầu tiên</a>
 <canvas id="gl" aria-hidden="true"></canvas>
 <main id="scroller"><div id="stage"><div id="track">{''.join(c)}</div></div></main>
-<div id="bar" aria-hidden="true"><span></span></div>{nav}<div id="count" aria-live="assertive"></div>
+<div id="bar" aria-hidden="true"><span></span></div>{nav}
 <dialog id="box" tabindex="-1" aria-label="Xem ảnh chi tiết"><div class="pic"><img alt=""></div><p class="note"></p>
 <div class="ctl"><button type="button" data-x aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="num" aria-live="polite"></span><button type="button" data-i aria-label="Ẩn hoặc hiện chú thích" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1.5"/></svg></button><button type="button" data-p aria-label="Ảnh trước"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button type="button" data-n aria-label="Ảnh sau"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></div></dialog>
 {js}</body></html>'''

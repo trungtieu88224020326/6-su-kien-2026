@@ -3,7 +3,6 @@
 const Ship = (() => {
   const cv = document.getElementById('gl'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const S = { hero: 1, ch: 0, vel: 0, boost: 0, acc: '#fff', wide: true };
-  document.querySelectorAll('.pilot').forEach(e => { e.innerHTML = `<img src="${SHIP_IMG}" alt="">`; });
   const fallback = () => { cv.remove(); const d = document.createElement('div'); d.className = 'shipsvg'; d.innerHTML = `<img src="${SHIP_IMG}" alt="">`; document.body.append(d); return { set() {}, state: S, step() {} }; };
   if (!window.THREE) return fallback();
   let gl; try { gl = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); } catch (e) { return fallback(); }
@@ -16,7 +15,7 @@ const Ship = (() => {
   { const env = new THREE.Scene(); env.background = new THREE.Color('#262c38'); const pane = (c, k, x, y, z, w, h) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
     pane('#ffffff', 3.2, 0, 9, 3, 12, 5); pane('#ffd9bf', 1.8, 9, 1, 6, 4, 8); pane('#9dbcff', 2, -9, 0, 3, 4, 9); pane('#ffffff', .7, 0, -2, 10, 14, 3); const pm = new THREE.PMREMGenerator(gl); sc.environment = pm.fromScene(env, .03).texture; }
   const sun = new THREE.DirectionalLight('#fff', 1.5), rim = new THREE.PointLight('#fff', 1.1, 0); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; sc.add(sun, sun.target, rim);
-  const model = buildShip(), SW = 6.2, ship = new THREE.Group(), craft = model.group; ship.rotation.order = 'XYZ'; ship.add(craft); sc.add(ship);
+  const model = buildShip(), SW = 6.2, ship = new THREE.Group(), craft = model.group; ship.rotation.order = 'ZXY'; ship.add(craft); sc.add(ship);
 
   // Vệt sáng: dải mềm nối các vị trí vừa đi qua của ống phụt
   const jets = model.jets;
@@ -33,8 +32,14 @@ const Ship = (() => {
   size(); addEventListener('resize', size);
   const mouse = { x: 0, y: 0 }; addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { mouse.x = e.clientX / W * 2 - 1; mouse.y = 1 - e.clientY / H * 2; } });
   // Tư thế ở trang mở mỗi chương: x, y (tỉ lệ màn hình), cỡ, hướng mũi, độ thấy mặt trên, nghiêng cánh
-  const pose = [[.24, .17, 1.4, -.62, .5, 0], [.37, .31, .8, -.5, .42, -.08], [.28, .12, 1, -.6, .42, .1], [.27, .2, 1, -.7, .55, -.12], [.36, .36, .78, -.45, .42, .1], [.27, .2, 1, -.62, .5, -.15], [.27, .27, .85, -.55, .45, .1]];
+  const pose = [[.27, .19, 1.3, -.62, .5, 0], [.37, .31, .8, -.5, .42, -.08], [.28, .12, 1, -.6, .42, .1], [.27, .2, 1, -.7, .55, -.12], [.4, .31, .66, -.45, .42, .1], [.27, .2, 1, -.62, .5, -.15], [.27, .27, .85, -.55, .45, .1]];
   const c = { x: .9, y: .1, s: .3, ry: 0, rx: 0, rz: 0, mx: 0, my: 0, v: 0, b: 0, face: 0 }, tint = new THREE.Color(), dir = new THREE.Vector3(), pt = new THREE.Vector3();
+  // Cảnh đáp ở phần kết: bay vụt khỏi khung hình, vòng lại từ bên trái, hạ càng, chạm đường băng rồi lăn tới khi dừng
+  const strip = document.querySelector('.strip'), LD = { on: false, t: 0, x0: 0, y0: 0 }, OUT = .9, IN = 3.6, TD = .6, SLOPE = Math.atan(Math.tan(.42) * Math.sin(.26));
+  const flat = (w, h, frag) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ ...blend, depthTest: false, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float k;varying vec2 u;void main(){float a=pow(max(1.-length(u),0.),1.5)*k;' + frag + '}' })); m.visible = false; m.scale.set(w, h, 1); sc.add(m); return m; };
+  const shade = flat(1, 1, 'gl_FragColor=vec4(0.,0.,0.,a);'); shade.renderOrder = -2; shade.material.depthTest = true;
+  const dust = Array.from({ length: 18 }, () => { const m = flat(1, 1, 'gl_FragColor=vec4(vec3(.72,.76,.86)*a,a);'); m.renderOrder = 4; return m; });
+  const landX = q => lerp(-.78, 0, 1 - (1 - q) ** 2.3);
   let last = 0, run = 0;
   const frame = now => {
     const t = now / 1000, dt = Math.min(.05, Math.max(.001, t - last)); last = t;
@@ -42,17 +47,34 @@ const Ship = (() => {
     const unit = w ? Math.min(vw * .062, vh * .115) : Math.min(vw * .105, vh * .062), px1 = H / vh;
     // đang đọc: thu nhỏ về lề phải (máy tính) hoặc thanh tên chương (điện thoại)
     const rx = w ? .5 - Math.max(.085, 112 / W) : .5 - 46 / W, ry = w ? -.2 : .5 - 28 / H, rs = w ? .42 : 62 / (px1 * unit * .55 * SW), hx = w ? P[0] : 0, top = !w && Math.round(S.ch) === 1, hy = w ? P[1] : top ? .41 : .29, hs = w ? P[2] : top ? .8 : 1.25;
-    const v = calm ? 0 : S.vel; c.v = D(c.v, v, 6, dt); c.b = D(c.b, S.boost, 4, dt); const sp = Math.min(1, Math.abs(c.v) + c.b), k = calm ? 60 : 5;
+    const box = strip && S.ch > 5.4 ? strip.getBoundingClientRect() : null;
+    if (!LD.on && box && box.bottom < H - 24) Object.assign(LD, { on: true, t: calm ? 99 : 0, x0: c.x, y0: c.y }); else if (LD.on && (!box || box.top > H * .95)) { LD.on = false; ribs.forEach(r => { r.hist.length = 0; }); }
+    const lands = LD.on, v = calm || lands ? 0 : S.vel; c.v = D(c.v, v, 6, dt); c.b = D(c.b, S.boost, 4, dt); const sp = Math.min(1, Math.abs(c.v) + c.b), k = calm ? 60 : 5;
     c.x = D(c.x, lerp(rx, hx, h), k, dt); c.y = D(c.y, lerp(ry, hy, h), k, dt); c.s = D(c.s, lerp(rs, hs, h), k, dt); c.ry = D(c.ry, P[3], 4, dt); c.rx = D(c.rx, P[4], 4, dt); c.rz = D(c.rz, P[5], 4, dt); c.face = D(c.face, v < -.12 ? 1 : 0, 6, dt);
     c.mx = D(c.mx, calm || !w ? 0 : clamp(mouse.x - c.x * 2, -1.4, 1.4), 5, dt); c.my = D(c.my, calm || !w ? 0 : clamp(mouse.y - c.y * 2, -1.4, 1.4), 5, dt);
-    const bob = calm ? 0 : Math.sin(t * 1.15) * .011, shake = c.b * .008 * Math.sin(t * 55), size = unit * c.s * .55;
+    let tilt = lerp(.68, -.68, c.face), air = 1, fire = 1, gear = 0, ground = 0, q = 0; const len = Math.min(w ? W * .4 : W * .72, 580);
+    if (lands) {
+      const old = LD.t; LD.t += dt; const e = clamp(LD.t / OUT, 0, 1), px = len / (px1 * SW) / (unit * .55); q = clamp((LD.t - OUT) / IN, 0, 1); ground = (.5 - (box.top + box.height * .5) / H) * vh; c.mx = c.my = 0; c.face = 0; tilt = .68;
+      if (LD.t < OUT) { c.x = lerp(LD.x0, .95, e ** 2.4); c.y = LD.y0 + .16 * e ** 2; }
+      else {
+        if (old < OUT) ribs.forEach(r => { r.hist.length = 0; });
+        const down = 1 - clamp(q / TD, 0, 1), sm = (a, b) => THREE.MathUtils.smoothstep(q, a, b); air = down; fire = 1 - sm(.2, TD); gear = sm(.12, .42);
+        c.s = px; c.ry = -.42; c.rx = .26; c.rz = 0; c.x = landX(q); c.y = (ground + .8 * Math.cos(.26) * unit * px * .55) / vh + (w ? .42 : .3) * down ** 1.7;
+        tilt = SLOPE + lerp(.2, 0, sm(TD, TD + .2)) * (q < TD ? sm(0, .15) * .5 + .5 : 1); // ngóc mũi khi tiếp đất, rồi hạ mũi
+      }
+    }
+    model.gear(gear);
+    const bob = calm ? 0 : air * Math.sin(t * 1.15) * .011, shake = c.b * .008 * Math.sin(t * 55), size = unit * c.s * .55;
     ship.position.set((c.x + c.mx * .012 + (sp - Math.abs(c.b) * .3) * .03 * Math.sign(c.v || 1)) * vw, (c.y + bob + c.my * .012 + shake) * vh, 0);
     ship.scale.setScalar(size);
     // ship: ngẩng để thấy mặt trên và nhìn theo con trỏ; craft: hướng mũi, quay đầu khi cuộn ngược, nghiêng cánh khi bay
     const part = i % 1, bank = Math.sin(part * Math.PI) * .75;
-    ship.rotation.set(c.rx - c.my * .4 + (calm ? 0 : Math.sin(t * .8) * .04), 0, c.my * .14 + (calm ? 0 : Math.sin(t * .9) * .015) - c.v * .06);
+    ship.rotation.set(c.rx - c.my * .4 + (calm ? 0 : air * Math.sin(t * .8) * .04), 0, tilt + c.my * .14 + (calm ? 0 : air * Math.sin(t * .9) * .015) - c.v * .06);
     craft.rotation.set(c.rz + bank + c.v * .35 + c.mx * .16, lerp(c.ry, Math.PI - c.ry, c.face) - c.mx * .5, 0, 'YXZ'); ship.updateMatrixWorld(true);
     sun.position.set(ship.position.x + 5 * size, ship.position.y + 10 * size, 8 * size); sun.target.position.copy(ship.position); sun.target.updateMatrixWorld(); { const q = 4.6 * size, s = sun.shadow.camera; s.left = s.bottom = -q; s.right = s.top = q; s.near = .1; s.far = 26 * size; s.updateProjectionMatrix(); }
+    // bóng đổ trên đường băng và bụi khi bánh chạm đất
+    const run2 = lands && LD.t > OUT; shade.visible = run2; if (run2) { shade.position.set(c.x * vw - .1 * size, ground + .12 * size, -4 * size); shade.scale.set(SW * size * (1.15 + air * .5), size * (1.1 + air * .5), 1); shade.material.uniforms.k.value = .85 * (1 - air * .85); }
+    dust.forEach((m, j) => { const f = j / dust.length, a = (LD.t - OUT - TD * IN - f * .5) / 1.5, on = run2 && !calm && a > 0 && a < 1; m.visible = on; if (on) { m.position.set(landX(TD + f * .5 / IN) * vw - (.6 + a * (.6 + f)) * size, ground + (.05 + a * .55 * (.4 + (j * 7 % 5) / 5)) * size, 1); m.scale.setScalar(size * (.35 + a * 1.5)); m.material.uniforms.k.value = .5 * (1 - a) ** 1.4; } });
     rim.position.set(ship.position.x - 5 * size, ship.position.y - 3 * size, 5 * size); rim.color.lerp(tint.set(S.acc), .08);
     // hướng phụt ngược trục thân tàu, tính theo không gian ba chiều
     dir.set(-1, 0, 0).transformDirection(craft.matrixWorld); const L = SW * size; run += dt * L * (1.15 + sp * 9);
@@ -63,7 +85,7 @@ const Ship = (() => {
         const f = q / (N - 1) * n, A = r.hist[f | 0], B = r.hist[Math.min(n, (f | 0) + 1)], m = f % 1, back = run - lerp(A[2], B[2], m), x = lerp(A[0], B[0], m) + dir.x * back, y = lerp(A[1], B[1], m) + dir.y * back, wd = jets[j].r * size * (1 - .72 * q / (N - 1)) * (1 + sp * .25), o = q * 6; let z;
         z = Math.min(lerp(A[4], B[4], m) + dir.z * back, 9); r.p[o] = x + nx * wd; r.p[o + 1] = y + ny * wd; r.p[o + 2] = z; r.p[o + 3] = x - nx * wd; r.p[o + 4] = y - ny * wd; r.p[o + 5] = z;
       }
-      r.m.geometry.attributes.position.needsUpdate = true; r.m.material.uniforms.k.value = (.62 + sp * .38) * fl; glows[j].material.uniforms.k.value = (.6 + sp * .4) * fl;
+      r.m.geometry.attributes.position.needsUpdate = true; r.m.material.uniforms.k.value = (.62 + sp * .38) * fl * fire; glows[j].material.uniforms.k.value = (.6 + sp * .4) * fl * fire;
     });
     gl.render(sc, cam);
   };

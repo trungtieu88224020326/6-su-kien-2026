@@ -1,6 +1,6 @@
 // Mô hình 3D tàu con thoi, dựng hoàn toàn bằng mã theo ảnh mẫu: thân trắng, bụng và mũi đen, mép cánh xám,
 // cánh đuôi đứng, ba động cơ chính, hai cụm động cơ phụ, cụm phụt điều hướng ở mũi.
-// Trục: mũi +X, trên +Y, cánh phải +Z. Trả về { group, jets } với jets là vị trí các ống phụt.
+// Trục: mũi +X, trên +Y, cánh phải +Z. Trả về { group, jets, gear }: jets là vị trí các ống phụt, gear(0..1) thu và thả càng đáp.
 function buildShip() {
   const T = THREE, G = new T.Group(), PI = Math.PI, clamp = T.MathUtils.clamp, lerp = T.MathUtils.lerp;
   const WHITE = '#eceeed', BLACK = '#1b1d21', GREY = '#7d868f', LINE = 'rgba(70,78,88,.42)';
@@ -100,5 +100,12 @@ function buildShip() {
   }
   // cánh tà bụng phía sau
   const flap = add(new T.BoxGeometry(.44, .05, .84), black); flap.position.set(-2.2, -.385, 0); flap.rotation.z = -.06;
-  return { group: G, jets };
+  /* Càng đáp: một càng mũi, hai càng chính, mỗi càng hai bánh và cửa khoang */
+  const tyre = std('#141518', .1, .8), legs = [[2.3, -.4, 0, .1], [-.62, -.35, .62, .13], [-.62, -.35, -.62, .13]].map(([x, y, z, r]) => {
+    const g = new T.Group(); g.position.set(x, y, z); G.add(g); const h = -.8 - y; // đáy bánh ở y = -.8
+    const leg = add(new T.CylinderGeometry(.028, .028, -h - r, 14), grey, g); leg.position.y = (h + r) / 2;
+    for (const s of [1, -1]) { const w = add(new T.CylinderGeometry(r, r, .06, 28), tyre, g); w.rotation.x = PI / 2; w.position.set(0, h + r, s * .065); const hub = add(new T.CylinderGeometry(r * .5, r * .5, .066, 20), grey, g); hub.rotation.x = PI / 2; hub.position.copy(w.position); const d = add(new T.BoxGeometry(.4, .2, .015), black, g); d.position.set(-.04, -.1, s * .15); }
+    return g; });
+  const gear = k => legs.forEach(g => { g.visible = k > .01; g.scale.setScalar(Math.max(k, .01)); }); gear(0);
+  return { group: G, jets, gear };
 }
