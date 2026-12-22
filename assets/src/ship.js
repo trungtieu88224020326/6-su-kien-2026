@@ -33,9 +33,9 @@ const Ship = (() => {
   const mouse = { x: 0, y: 0 }; addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { mouse.x = e.clientX / W * 2 - 1; mouse.y = 1 - e.clientY / H * 2; } });
   // Tư thế ở trang mở mỗi chương: x, y (tỉ lệ màn hình), cỡ, hướng mũi, độ thấy mặt trên, nghiêng cánh
   const pose = [[.27, .19, 1.3, -.62, .5, 0], [.37, .31, .8, -.5, .42, -.08], [.28, .12, 1, -.6, .42, .1], [.27, .2, 1, -.7, .55, -.12], [.4, .31, .66, -.45, .42, .1], [.27, .2, 1, -.62, .5, -.15], [.27, .27, .85, -.55, .45, .1]];
-  const c = { x: .9, y: .1, s: .3, ry: 0, rx: 0, rz: 0, mx: 0, my: 0, v: 0, b: 0, face: 0 }, tint = new THREE.Color(), dir = new THREE.Vector3(), pt = new THREE.Vector3();
+  const c = { x: .9, y: .1, s: .3, ry: 0, rx: 0, rz: 0, mx: 0, my: 0, v: 0, b: 0, face: 0, g: 0, room: 200 }, tint = new THREE.Color(), dir = new THREE.Vector3(), pt = new THREE.Vector3();
   // Cảnh đáp ở phần kết: bay vụt khỏi khung hình, vòng lại từ bên trái, hạ càng, chạm đường băng rồi lăn tới khi dừng
-  const strip = document.querySelector('.strip'), LD = { on: false, t: 0, x0: 0, y0: 0 }, OUT = .9, IN = 3.6, TD = .6, SLOPE = Math.atan(Math.tan(.42) * Math.sin(.26));
+  const gals = [...document.querySelectorAll('.gal')], strip = document.querySelector('.strip'), LD = { on: false, t: 0, x0: 0, y0: 0 }, OUT = .9, IN = 3.6, TD = .6, SLOPE = Math.atan(Math.tan(.42) * Math.sin(.26));
   const flat = (w, h, frag) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ ...blend, depthTest: false, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float k;varying vec2 u;void main(){float a=pow(max(1.-length(u),0.),1.5)*k;' + frag + '}' })); m.visible = false; m.scale.set(w, h, 1); sc.add(m); return m; };
   const shade = flat(1, 1, 'gl_FragColor=vec4(0.,0.,0.,a);'); shade.renderOrder = -2; shade.material.depthTest = true;
   const dust = Array.from({ length: 18 }, () => { const m = flat(1, 1, 'gl_FragColor=vec4(vec3(.72,.76,.86)*a,a);'); m.renderOrder = 4; return m; });
@@ -46,7 +46,10 @@ const Ship = (() => {
     const i = clamp(S.ch, 0, 5.999), a = pose[i | 0], b = pose[(i | 0) + 1], P = a.map((k, j) => lerp(k, b[j], i % 1)), h = S.hero, w = S.wide;
     const unit = w ? Math.min(vw * .062, vh * .115) : Math.min(vw * .105, vh * .062), px1 = H / vh;
     // đang đọc: thu nhỏ về lề phải (máy tính) hoặc thanh tên chương (điện thoại)
-    const rx = w ? .5 - Math.max(.085, 112 / W) : .5 - 46 / W, ry = w ? -.2 : .5 - 28 / H, rs = w ? .42 : 62 / (px1 * unit * .55 * SW), hx = w ? P[0] : 0, top = !w && [1, 4].includes(Math.round(S.ch)), hy = w ? P[1] : top ? .41 : .29, hs = w ? P[2] : top ? .8 : 1.25;
+    // slide ảnh rộng đi ngang tầm tàu: tàu thu vào phần lề còn trống để không che ảnh
+    const wall = w ? gals.map(g => g.getBoundingClientRect()).find(r => r.left > 0 && r.right < W && r.top < H * .7 + 170 && r.bottom > H * .7 - 170) : null; if (wall) c.room = W - wall.right; c.g = D(c.g, wall ? 1 - h : 0, 7, dt);
+    const one = px1 * unit * .55 * SW, side = Math.max(.085, 112 / W);
+    const rx = w ? .5 - lerp(side, Math.min(side, c.room * .48 / W), c.g) : .5 - 46 / W, ry = w ? -.2 : .5 - 28 / H, rs = w ? lerp(.42, Math.min(.42, (c.room - 22) / one), c.g) : 62 / one, hx = w ? P[0] : 0, top = !w && [1, 4].includes(Math.round(S.ch)), hy = w ? P[1] : top ? .41 : .29, hs = w ? P[2] : top ? .8 : 1.25;
     const box = strip && S.ch > 5.4 ? strip.getBoundingClientRect() : null;
     if (!LD.on && box && box.bottom < H - 24) Object.assign(LD, { on: true, t: calm ? 99 : 0, x0: c.x, y0: c.y }); else if (LD.on && (!box || box.top > H * .95)) { LD.on = false; ribs.forEach(r => { r.hist.length = 0; }); }
     const lands = LD.on, v = calm || lands ? 0 : S.vel; c.v = D(c.v, v, 6, dt); c.b = D(c.b, S.boost, 4, dt); const sp = Math.min(1, Math.abs(c.v) + c.b), k = calm ? 60 : 5;
@@ -66,7 +69,7 @@ const Ship = (() => {
     }
     model.gear(gear);
     const bob = calm ? 0 : air * Math.sin(t * 1.15) * .011, shake = c.b * .008 * Math.sin(t * 55), size = unit * c.s * .55;
-    ship.position.set((c.x + c.mx * .012 + (sp - Math.abs(c.b) * .3) * .03 * Math.sign(c.v || 1)) * vw, (c.y + bob + c.my * .012 + shake) * vh, 0);
+    ship.position.set((c.x + (c.mx * .012 + (sp - Math.abs(c.b) * .3) * .03 * Math.sign(c.v || 1)) * (1 - c.g)) * vw, (c.y + bob + c.my * .012 + shake) * vh, 0);
     ship.scale.setScalar(size);
     // ship: ngẩng để thấy mặt trên và nhìn theo con trỏ; craft: hướng mũi, quay đầu khi cuộn ngược, nghiêng cánh khi bay
     const part = i % 1, bank = Math.sin(part * Math.PI) * .75;

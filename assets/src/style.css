@@ -52,6 +52,7 @@ figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{f
 .gal header,.power header{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}.gal h3,.power h3{flex:1 1 200px}
 .count{font-variant-numeric:tabular-nums;font-size:15px}
 .gal button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center}.gal button svg{width:20px}.gal button[data-dir="-1"] svg{transform:scaleX(-1)}.gal button:disabled{opacity:.35;cursor:default}
+.gal{margin-inline:calc((100% - min(1100px,100vw - 2*var(--gut)))/2)}
 .gal ul{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start}
 .gal li{flex:none;width:calc((100% - 20px)/2);scroll-snap-align:start}.gal li .wait{width:100%}
 
