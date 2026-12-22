@@ -30,7 +30,7 @@ def video(vid,label,s=None):
 def gallery(ev,ids,title):
     n=len(ids)
     li=''.join(f'<li><figure class="fig">{img(f"e{ev}-{k+1}",strip(i),f"Ảnh {k+1}/{n}")}{cap(strip(i))}</figure></li>' for k,i in enumerate(ids))
-    return (f'<section class="gal wide" aria-label="{title}"><header><h3>{title}</h3><span class="count" aria-live="polite">1-2/{n}</span>'
+    return (f'<section class="gal wide xl" aria-label="{title}"><header><h3>{title}</h3><span class="count" aria-live="polite">1-2/{n}</span>'
             f'<button type="button" data-dir="-1" aria-label="Ảnh trước">{ARW}</button><button type="button" data-dir="1" aria-label="Ảnh sau">{ARW}</button></header><ul tabindex="0">{li}</ul></section>')
 ARW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>'
 def poll(key,q,opts):
@@ -48,7 +48,7 @@ def chapter(n,slug,i,body,bg):
 <div class="bg" aria-hidden="true"><img src="{f}" alt="" onerror="this.remove()"></div><div class="shade" aria-hidden="true"></div>
 <div class="inner"><header class="hero"><div><time>{d}</time><h2 id="h{n}">{E(h,quote=False).replace(' - ',chr(160)+'- ')}</h2></div></header>
 <div class="body">{body}</div></div></section>'''
-hemi='''<section class="power wide" aria-labelledby="pw"><header><h3 id="pw">Cán cân quyền lực đổi chiều</h3>
+hemi='''<section class="power wide xl" aria-labelledby="pw"><header><h3 id="pw">Cán cân quyền lực đổi chiều</h3>
 <div class="seg" role="group" aria-label="Chọn thời điểm"><button type="button" data-t="0" aria-pressed="true">Trước bầu cử</button><button type="button" data-t="1" aria-pressed="false">Sau bầu cử</button></div></header>
 <div class="houses"><div data-house="s"></div><div data-house="h"></div></div>
 <p class="sr">Trước bầu cử: Thượng viện Cộng hòa 53, Dân chủ 47; Hạ viện Cộng hòa 220, Dân chủ 215. Sau bầu cử: Thượng viện Cộng hòa 44, Dân chủ 56; Hạ viện Cộng hòa 175, Dân chủ 260.</p></section>'''
@@ -74,7 +74,7 @@ c.append(chapter(4,'bau-cu-my',63,
  '<div class="duo wide">'+fig('e4-1',strip(65),'Ảnh 1/2')+fig('e4-2',strip(66),'Ảnh 2/2')+'</div>'+p(67,68,69)+hemi+
  p(89)+fig('e4-cnn',P[91],'Đồ họa','wide')+p(93,94),'bg-4'))
 c.append(chapter(5,'cau-crimea',95,
- p(97)+graphic('vitri','Vị trí cầu Crimea.','Đồ họa vị trí cầu Crimea','map')+p(98,99)+graphic('chiendich','Chiến dịch đánh sập cầu Crimea.','Đồ họa chiến dịch đánh sập cầu Crimea')+p(102,103,104)+gallery(5,range(107,115),'Cuộc chiến tầm xa qua ảnh'),'bg-5'))
+ p(97)+graphic('vitri','Vị trí cầu Crimea.','Đồ họa vị trí cầu Crimea','map')+p(98,99)+graphic('chiendich','Chiến dịch đánh sập cầu Crimea.','Đồ họa chiến dịch đánh sập cầu Crimea','xl')+p(102,103,104)+gallery(5,range(107,115),'Cuộc chiến tầm xa qua ảnh'),'bg-5'))
 end=f'''<section class="end" aria-labelledby="hend"><h3 id="hend" class="sr">Câu hỏi của phi thuyền</h3><p>{t(129)}</p>
 <div class="field" aria-hidden="true"><i class="far"></i><div class="strip"><i></i></div></div></section>'''
 c.append(chapter(6,'thuong-dinh',115,

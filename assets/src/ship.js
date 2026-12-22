@@ -35,7 +35,7 @@ const Ship = (() => {
   const pose = [[.27, .19, 1.3, -.62, .5, 0], [.37, .31, .8, -.5, .42, -.08], [.28, .12, 1, -.6, .42, .1], [.27, .2, 1, -.7, .55, -.12], [.4, .31, .66, -.45, .42, .1], [.27, .2, 1, -.62, .5, -.15], [.27, .27, .85, -.55, .45, .1]];
   const c = { x: .9, y: .1, s: .3, ry: 0, rx: 0, rz: 0, mx: 0, my: 0, v: 0, b: 0, face: 0, g: 0, room: 200 }, tint = new THREE.Color(), dir = new THREE.Vector3(), pt = new THREE.Vector3();
   // Cảnh đáp ở phần kết: bay vụt khỏi khung hình, vòng lại từ bên trái, hạ càng, chạm đường băng rồi lăn tới khi dừng
-  const gals = [...document.querySelectorAll('.gal')], strip = document.querySelector('.strip'), LD = { on: false, t: 0, x0: 0, y0: 0 }, OUT = .9, IN = 3.6, TD = .6, SLOPE = Math.atan(Math.tan(.42) * Math.sin(.26));
+  const gals = [...document.querySelectorAll('.xl')], strip = document.querySelector('.strip'), LD = { on: false, t: 0, x0: 0, y0: 0 }, OUT = .9, IN = 3.6, TD = .6, SLOPE = Math.atan(Math.tan(.42) * Math.sin(.26));
   const flat = (w, h, frag) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ ...blend, depthTest: false, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float k;varying vec2 u;void main(){float a=pow(max(1.-length(u),0.),1.5)*k;' + frag + '}' })); m.visible = false; m.scale.set(w, h, 1); sc.add(m); return m; };
   const shade = flat(1, 1, 'gl_FragColor=vec4(0.,0.,0.,a);'); shade.renderOrder = -2; shade.material.depthTest = true;
   const dust = Array.from({ length: 18 }, () => { const m = flat(1, 1, 'gl_FragColor=vec4(vec3(.72,.76,.86)*a,a);'); m.renderOrder = 4; return m; });
@@ -46,7 +46,7 @@ const Ship = (() => {
     const i = clamp(S.ch, 0, 5.999), a = pose[i | 0], b = pose[(i | 0) + 1], P = a.map((k, j) => lerp(k, b[j], i % 1)), h = S.hero, w = S.wide;
     const unit = w ? Math.min(vw * .062, vh * .115) : Math.min(vw * .105, vh * .062), px1 = H / vh;
     // đang đọc: thu nhỏ về lề phải (máy tính) hoặc thanh tên chương (điện thoại)
-    // slide ảnh rộng đi ngang tầm tàu: tàu thu vào phần lề còn trống để không che ảnh
+    // khối rộng 1100px (slide ảnh, đồ họa) đi ngang tầm tàu: tàu thu vào phần lề còn trống để không che nội dung
     const wall = w ? gals.map(g => g.getBoundingClientRect()).find(r => r.left > 0 && r.right < W && r.top < H * .7 + 170 && r.bottom > H * .7 - 170) : null; if (wall) c.room = W - wall.right; c.g = D(c.g, wall ? 1 - h : 0, 7, dt);
     const one = px1 * unit * .55 * SW, side = Math.max(.085, 112 / W);
     const rx = w ? .5 - lerp(side, Math.min(side, c.room * .48 / W), c.g) : .5 - 46 / W, ry = w ? -.2 : .5 - 28 / H, rs = w ? lerp(.42, Math.min(.42, (c.room - 22) / one), c.g) : 62 / one, hx = w ? P[0] : 0, top = !w && [1, 4].includes(Math.round(S.ch)), hy = w ? P[1] : top ? .41 : .29, hs = w ? P[2] : top ? .8 : 1.25;
