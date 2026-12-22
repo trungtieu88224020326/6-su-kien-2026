@@ -33,7 +33,7 @@
   function draw(y) {
     let i = seg.findIndex(s => y < s.next); if (i < 0) i = seg.length - 1;
     const s = seg[i], f = i < seg.length - 1 ? ease(clamp(0, 1, (y - s.go) / (s.next - s.go))) : 0, x = i + f;
-    gsap.set(track, { x: -x * W });
+    track.style.transform = `translate3d(${-x * 100}%,0,0)`; // theo % để luôn khớp bề rộng khung, kể cả khi có thanh cuộn
     parts.forEach((p, k) => {
       if (Math.abs(k - x) >= 1) { p.inner.style.visibility = 'hidden'; return; }
       p.inner.style.visibility = ''; const d = clamp(0, seg[k].over, y - seg[k].read), dim = clamp(0, 1, d / (H * .7));

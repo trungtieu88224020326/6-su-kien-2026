@@ -39,14 +39,13 @@ def poll(key,q,opts):
       '</fieldset><p class="said" role="status">Chọn một phương án để bình chọn.</p></form>')
 def graphic(name,s,title): return f'<figure class="fig wide graphic"><iframe src="graphics/{name}.html" title="{title}" scrolling="no" loading="lazy"></iframe>{cap(s)}</figure>'
 def split(a,b,rev=False): return f'<div class="split{" rev" if rev else ""}"><div>{a}</div><div>{b}</div></div>'
-def facts(*f): return '<ul class="facts">'+''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a,b in f)+'</ul>'
-def chapter(n,slug,i,fs,body,bg,src=''):
+def chapter(n,slug,i,body,bg):
     d,h=P[i].split(': ',1)
     f=f'img/{bg}.jpg'
     return f'''
 <section class="ch" id="{slug}" data-n="{n}" aria-labelledby="h{n}">
 <div class="bg" aria-hidden="true"><img src="{f}" alt="" onerror="this.remove()"></div><div class="shade" aria-hidden="true"></div>
-<div class="inner"><header class="hero"><div><time>{d}</time><h2 id="h{n}">{E(h,quote=False).replace(' - ',chr(160)+'- ')}</h2>{facts(*fs)}{src}</div></header>
+<div class="inner"><header class="hero"><div><time>{d}</time><h2 id="h{n}">{E(h,quote=False).replace(' - ',chr(160)+'- ')}</h2></div></header>
 <div class="body">{body}</div></div></section>'''
 hemi='''<section class="power wide" aria-labelledby="pw"><header><h3 id="pw">Cán cân quyền lực đổi chiều</h3>
 <div class="seg" role="group" aria-label="Chọn thời điểm"><button type="button" data-t="0" aria-pressed="true">Trước bầu cử</button><button type="button" data-t="1" aria-pressed="false">Sau bầu cử</button></div></header>
@@ -62,26 +61,26 @@ intro=f'''
 <div class="body brief"><div class="say"><p class="hello">{t(3)}</p>{p(4,5)}<p class="cd">{m[1]}<b>{m[2].replace("…","… ")}</b><em>{m[3]}</em></p>
 <button type="button" class="go" id="go">Khởi hành {ARW}</button></div></div></div></section>'''
 c=[intro]
-c.append(chapter(1,'venezuela',7,[('65 tỷ thùng','trữ lượng dầu trong thỏa thuận Mỹ công bố hồi tháng 8'),('1/6/2027','ngày hầu tòa dự kiến của ông Maduro')],
+c.append(chapter(1,'venezuela',7,
  p(8)+split(p(9),fig('e1-1',VE[0],'Ảnh 1/4'))+video('','Video mô phỏng chiến dịch đột kích')+
  '<div class="duo wide">'+''.join(fig(f'e1-{k}',VE[k-1],f'Ảnh {k}/4') for k in(2,3))+'</div>'+
  p(12,13)+split(p(14),fig('e1-4',strip(15),'Ảnh 4/4'))+p(16),'bg-1'))
-c.append(chapter(2,'iran',17,[('126 USD/thùng','mức giá dầu Brent có lúc chạm tới'),('1/5','lượng dầu thô thế giới đi qua eo biển Hormuz')],
+c.append(chapter(2,'iran',17,
  p(18,19,20)+video('461227','Chiến hạm Mỹ phóng tên lửa hành trình',P[22])+p(23,24)+
  split(p(27,28),fig('e2-hormuz',P[25]+'.','Đồ họa'))+p(29)+gallery(2,range(31,39),'Chiến sự qua ảnh')+poll('iran-2027',40,(41,42,43)),'bg-2'))
-c.append(chapter(3,'nepal',44,[('20 m','chiều cao bức tường nước'),('Hơn 5.000','người thiệt mạng'),('Hơn 84.000','người bị ảnh hưởng')],
+c.append(chapter(3,'nepal',44,
  p(45,46)+video('461141','Thảm họa lũ quét Nepal',P[48])+p(49,50)+p(51,cls='quote')+gallery(3,range(53,59),'Thảm họa qua ảnh')+poll('khi-hau-2027',60,(61,62)),'bg-3'))
-c.append(chapter(4,'bau-cu-my',63,[('56 - 44','Dân chủ - Cộng hòa tại Thượng viện'),('260 - 175','Dân chủ - Cộng hòa tại Hạ viện')],
+c.append(chapter(4,'bau-cu-my',63,
  '<div class="duo wide">'+fig('e4-1',strip(65),'Ảnh 1/2')+fig('e4-2',strip(66),'Ảnh 2/2')+'</div>'+p(67,68,69)+hemi+yt+
  p(89)+fig('e4-cnn',P[91],'Đồ họa','wide')+p(93,94),'bg-4'))
-c.append(chapter(5,'cau-crimea',95,[('6.000 tấn','khối lượng vòm thép sập xuống biển'),('19 km','chiều dài cầu Crimea'),('1.200 km','tiền tuyến gần như bế tắc')],
+c.append(chapter(5,'cau-crimea',95,
  p(97)+graphic('vitri','Vị trí cầu Crimea.','Đồ họa vị trí cầu Crimea')+p(98,99)+graphic('chiendich','Chiến dịch đánh sập cầu Crimea.','Đồ họa chiến dịch đánh sập cầu Crimea')+p(102,103,104)+gallery(5,range(107,115),'Cuộc chiến tầm xa qua ảnh'),'bg-5'))
 end=f'''<section class="end wide" aria-labelledby="hend"><h3 id="hend" class="sr">Câu hỏi của phi thuyền</h3><div class="ask"><div class="pilot" aria-hidden="true"></div><p>{t(129)}</p></div>
 <form id="cmt"><label for="cname">Tên của bạn</label><input id="cname" name="name" maxlength="60" autocomplete="nickname"><label for="ctext">Bình luận</label><textarea id="ctext" name="text" rows="4" maxlength="1000" required data-lenis-prevent></textarea>
 <div class="row"><button type="submit" class="go">Gửi bình luận</button><small>Bản mô phỏng: bình luận chỉ lưu trên trình duyệt này.</small></div></form><ol id="clist" data-lenis-prevent></ol></section>
 <nav class="rel wide" aria-labelledby="hrel"><h3 id="hrel">Bài viết liên quan</h3><a href="{P[131]}" target="_blank" rel="noopener">Phía sau những hình ảnh ấn tượng năm 2026</a><a href="{P[132]}" target="_blank" rel="noopener">Nhà tiên tri Nostradamus dự đoán thế giới năm 2027</a></nav>
-<p class="by wide">{t(133)}</p><p class="src wide">Hình nền mở đầu là đồ họa dựng từ ảnh NASA.</p>'''
-c.append(chapter(6,'thuong-dinh',115,[('3 trong 5','ghế ủy viên thường trực Hội đồng Bảo an Liên Hợp Quốc')],
+<p class="by wide">{t(133)}</p><p class="src wide">Hình nền mở đầu do AI tạo.</p>'''
+c.append(chapter(6,'thuong-dinh',115,
  fig('e6-1',P[117],'Ảnh 1/2','wide')+p(119,120,121)+fig('e6-2',P[123],'Ảnh 2/2','wide')+p(125,126)+p(127,cls='quote')+end,'bg-6'))
 marks=[('venezuela','03/01','Venezuela'),('iran','28/02','Iran'),('nepal','26/08','Nepal'),('bau-cu-my','03/11','Bầu cử Mỹ'),('cau-crimea','17/11','Cầu Crimea'),('thuong-dinh','19/11','Thượng đỉnh 3 bên')]
 nav='<nav id="tl" aria-label="Dòng thời gian"><i class="fill"></i><a href="#mo-dau" class="home" aria-label="Về trang bìa"><b>2026</b></a>'+''.join(f'<a href="#{s}"><b>{d}</b><span>{n}</span></a>' for s,d,n in marks)+'</nav>'
