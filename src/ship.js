@@ -2,7 +2,7 @@
 // kèm vệt sáng từ các ống phụt. app.js gọi Ship.set({...}) mỗi khi vị trí cuộn đổi.
 const Ship = (() => {
   const cv = document.getElementById('gl'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const S = { hero: 1, ch: 0, vel: 0, boost: 0, acc: '#fff', wide: true };
+  const S = { hero: 1, ch: 0, vel: 0, boost: 0, dir: 1, acc: '#fff', wide: true };
   const fallback = () => { cv.remove(); const d = document.createElement('div'); d.className = 'shipsvg'; d.innerHTML = `<img src="${SHIP_IMG}" alt="">`; document.body.append(d); return { set() {}, state: S, step() {} }; };
   if (!window.THREE) return fallback();
   let gl; try { gl = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); } catch (e) { return fallback(); }
@@ -50,10 +50,10 @@ const Ship = (() => {
     const box = strip && S.ch > 5.4 ? strip.getBoundingClientRect() : null;
     if (!LD.on && box && box.bottom < H - 24) Object.assign(LD, { on: true, t: calm ? 99 : 0, x0: c.x, y0: c.y }); else if (LD.on && (!box || box.top > H * .95)) { LD.on = false; ribs.forEach(r => { r.hist.length = 0; }); }
     const lands = LD.on, v = calm || lands ? 0 : S.vel; c.v = D(c.v, v, 6, dt); c.b = D(c.b, S.boost, 4, dt); const sp = Math.min(1, Math.abs(c.v) + c.b), k = calm ? 60 : 5;
-    c.x = D(c.x, lerp(rx, hx, h), k, dt); c.y = D(c.y, lerp(ry, hy, h), k, dt); c.s = D(c.s, lerp(rs, hs, h), k, dt); c.ry = D(c.ry, P[3], 4, dt); c.rx = D(c.rx, P[4], 4, dt); c.rz = D(c.rz, P[5], 4, dt); c.face = D(c.face, v < -.12 ? 1 : 0, 6, dt);
+    c.x = D(c.x, lerp(rx, hx, h), k, dt); c.y = D(c.y, lerp(ry, hy, h), k, dt); c.s = D(c.s, lerp(rs, hs, h), k, dt); c.ry = D(c.ry, P[3], 4, dt); c.rx = D(c.rx, P[4], 4, dt); c.rz = D(c.rz, P[5], 4, dt); c.face = D(c.face, S.dir < 0 ? 1 : 0, 5, dt); // giữ hướng bay gần nhất, không tự quay đầu khi ngừng cuộn
     c.mx = D(c.mx, calm || !w ? 0 : clamp(mouse.x - c.x * 2, -1.4, 1.4), 5, dt); c.my = D(c.my, calm || !w ? 0 : clamp(mouse.y - c.y * 2, -1.4, 1.4), 5, dt);
-    const UP = .10, rise = UP + Math.atan(Math.tan(-c.ry) * Math.sin(c.rx)); // UP: góc chếch mũi lên so với phương ngang (radian)
-    let tilt = lerp(rise, -rise, c.face), air = 1, fire = 1, gear = 0, ground = 0, q = 0; const len = Math.min(w ? W * .4 : W * .72, 580);
+    const UP = .10, look = c.mx * .3, h0 = clamp(c.ry - look, -.7, .1), h1 = clamp(-c.ry - look, -.1, .6), lean = h => Math.atan(Math.tan(h) * Math.sin(c.rx - c.my * .4)), rise = UP - lean(h0); // UP: góc chếch mũi lên so với phương ngang (radian); h0, h1: hướng mũi khi bay tới và khi bay ngược
+    let tilt = lerp(rise, -UP - lean(h1), c.face), air = 1, fire = 1, gear = 0, ground = 0, q = 0; const len = Math.min(w ? W * .4 : W * .72, 580);
     if (lands) {
       const old = LD.t; LD.t += dt; const e = clamp(LD.t / OUT, 0, 1), px = len / (px1 * SW) / (unit * .55); q = clamp((LD.t - OUT) / IN, 0, 1); ground = (.5 - (box.top + box.height * .5) / H) * vh; c.mx = c.my = 0; c.face = 0; tilt = rise;
       if (LD.t < OUT) { c.x = lerp(LD.x0, .95, e ** 2.4); c.y = LD.y0 + .16 * e ** 2; }
@@ -70,8 +70,8 @@ const Ship = (() => {
     ship.scale.setScalar(size);
     // ship: ngẩng để thấy mặt trên và nhìn theo con trỏ; craft: hướng mũi, quay đầu khi cuộn ngược, nghiêng cánh khi bay
     const part = i % 1, bank = Math.sin(part * Math.PI) * .75;
-    ship.rotation.set(c.rx - c.my * .4 + (calm ? 0 : air * Math.sin(t * .8) * .04), 0, tilt + c.my * .14 + (calm ? 0 : air * Math.sin(t * .9) * .015) - c.v * .06);
-    craft.rotation.set(c.rz + bank + c.v * .35 + c.mx * .16, lerp(c.ry, Math.PI - c.ry, c.face) - c.mx * .5, 0, 'YXZ'); ship.updateMatrixWorld(true);
+    ship.rotation.set(c.rx - c.my * .4 + (calm ? 0 : air * Math.sin(t * .8) * .04), 0, tilt + c.my * .06 * (1 - 2 * c.face) + (calm ? 0 : air * Math.sin(t * .9) * .015) - c.v * .06);
+    craft.rotation.set(c.rz + bank + c.v * .35 + c.mx * .16, lands ? c.ry : lerp(h0, Math.PI + h1, c.face), 0, 'YXZ'); ship.updateMatrixWorld(true);
     sun.position.set(ship.position.x + 5 * size, ship.position.y + 10 * size, 8 * size); sun.target.position.copy(ship.position); sun.target.updateMatrixWorld(); { const q = 4.6 * size, s = sun.shadow.camera; s.left = s.bottom = -q; s.right = s.top = q; s.near = .1; s.far = 26 * size; s.updateProjectionMatrix(); }
     // bóng đổ trên đường băng và bụi khi bánh chạm đất
     const run2 = lands && LD.t > OUT; shade.visible = run2; if (run2) { shade.position.set(c.x * vw - .1 * size, ground + .12 * size, -4 * size); shade.scale.set(SW * size * (1.15 + air * .5), size * (1.1 + air * .5), 1); shade.material.uniforms.k.value = .85 * (1 - air * .85); }

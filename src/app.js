@@ -55,7 +55,7 @@
   const yOf = i => horizontal ? seg[i].read : parts[i].c.getBoundingClientRect().top + scrollY;
   function to(y, far = 1, done) { lenis ? lenis.scrollTo(y, { onComplete: done, duration: clamp(1.2, 3.4, 1.2 + far * .45), easing: gsap.parseEase('power2.inOut'), force: true }) : scrollTo(0, y); }
   // đồ họa có thể tải xong giữa đường bay làm bài dài thêm: tới nơi thì chỉnh lại cho đúng mốc
-  const goTo = i => to(yOf(i), Math.abs(i - Math.max(0, now)), () => setTimeout(() => { const d = yOf(i) - scrollY; if (Math.abs(d) > 2 && Math.abs(d) < innerHeight) lenis.scrollTo(yOf(i), { immediate: true, force: true }); }, 180));
+  const goTo = i => to(yOf(i), Math.abs(i - Math.max(0, now)), () => setTimeout(() => { const d = yOf(i) - scrollY; if (Math.abs(d) > 2 && Math.abs(d) < innerHeight) { lenis.scrollTo(yOf(i), { immediate: true, force: true }); py = scrollY; } }, 180));
 
   const mm = gsap.matchMedia();
   mm.add('(min-width:1024px)', () => {
@@ -63,14 +63,15 @@
     const st = ScrollTrigger.create({ trigger: scroller, start: 'top top', end: 'bottom bottom', onUpdate: s => draw(s.scroll()), onRefresh: s => draw(s.scroll()) });
     draw(scrollY);
     // ảnh tải xong làm bài dài thêm: giữ nguyên chỗ đang đọc
-    let q; const ro = new ResizeObserver(() => { clearTimeout(q); q = setTimeout(() => { const y = scrollY; let i = seg.findIndex(s => y < s.next); if (i < 0) i = seg.length - 1; const a = seg[i], off = Math.min(y, a.go) - a.read, tr = a.next > a.go ? Math.max(0, y - a.go) / (a.next - a.go) : 0; measure(); const b = seg[i], ny = tr ? b.go + tr * (b.next - b.go) : b.read + Math.min(off, b.over + b.hold); lenis?.resize(); if (Math.abs(ny - y) > 2) lenis ? lenis.scrollTo(ny, { immediate: true, force: true }) : scrollTo(0, ny); ScrollTrigger.refresh(); draw(scrollY); }, 120); });
+    let q; const ro = new ResizeObserver(() => { clearTimeout(q); q = setTimeout(() => { const y = scrollY; let i = seg.findIndex(s => y < s.next); if (i < 0) i = seg.length - 1; const a = seg[i], off = Math.min(y, a.go) - a.read, tr = a.next > a.go ? Math.max(0, y - a.go) / (a.next - a.go) : 0; measure(); const b = seg[i], ny = tr ? b.go + tr * (b.next - b.go) : b.read + Math.min(off, b.over + b.hold); lenis?.resize(); if (Math.abs(ny - y) > 2) { lenis ? lenis.scrollTo(ny, { immediate: true, force: true }) : scrollTo(0, ny); py = scrollY; } ScrollTrigger.refresh(); draw(scrollY); }, 120); });
     parts.forEach(p => ro.observe(p.inner));
     return () => { ro.disconnect(); clearTimeout(q); st.kill(); horizontal = false; root.classList.remove('hz'); scroller.style.height = ''; gsap.set([track, ...parts.flatMap(p => [p.inner, p.bg])], { clearProps: 'all' }); parts.forEach(p => { p.shade.style.removeProperty('--dim'); }); };
   });
   mm.add('(max-width:1023.98px)', () => { const st = ScrollTrigger.create({ start: 0, end: 'max', onUpdate: drawV, onRefresh: drawV }); drawV(); return () => st.kill(); });
 
   /* Vận tốc cuộn -> phi thuyền tăng tốc, nghiêng cánh */
-  let py = scrollY; gsap.ticker.add(() => { const y = scrollY, d = (y - py) / innerHeight; py = y; vel += (clamp(-1, 1, d * 14) - vel) * .15; const s = horizontal && seg.find(s => y < s.next), fly = s ? y > s.go : false; Ship.set({ vel: vel * (horizontal ? (fly ? 1 : .22) : .5) }); });
+  // Hướng bay theo chiều cuộn gần nhất: chỉ đổi khi cuộn ngược quá 6% màn hình, ngừng cuộn thì giữ nguyên
+  let py = scrollY, turn = 0, dir = 1; gsap.ticker.add(() => { const y = scrollY, d = (y - py) / innerHeight; py = y; turn = d * dir < 0 ? turn + Math.abs(d) : d ? 0 : turn; if (turn > .06) { dir = -dir; turn = 0; Ship.set({ dir }); } vel += (clamp(-1, 1, d * 14) - vel) * .15; const s = horizontal && seg.find(s => y < s.next), fly = s ? y > s.go : false; Ship.set({ vel: vel * (horizontal ? (fly ? 1 : .22) : .5) }); });
 
   /* Điều hướng */
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const i = chs.findIndex(c => '#' + c.id === a.getAttribute('href')); if (i < 0) return; e.preventDefault(); goTo(i); try { history.replaceState(null, '', a.getAttribute('href')); } catch (x) {} });
