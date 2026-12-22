@@ -8,9 +8,9 @@ def t(i): return E(P[i],quote=False)
 def p(*ii,cls=''): return ''.join(f'<p{" class="+cls if cls else ""}>{t(i)}</p>' for i in ii)
 def strip(i): return re.sub(r'^Ảnh \d+:\s*','',P[i])
 def cap(s):
-    m=re.search(r'\s*(Ảnh|Video|Đồ họa):\s*([\w ]+)\.?$',s)
+    m=re.search(r'\s*(Ảnh|Video|Đồ họa):\s*([\w /]+)\.?$',s)
     if not m: return f'<figcaption>{E(s,quote=False)}</figcaption>'
-    return f'<figcaption>{E(s[:m.start()],quote=False)} <cite>{m[1]}: {m[2]}</cite></figcaption>'
+    return f'<figcaption>{E(s[:m.start()],quote=False)} {m[1]}: <cite>{m[2]}</cite></figcaption>'
 def size(f):
     try:
         from PIL import Image
@@ -20,7 +20,7 @@ def img(name,alt,label):
     f=f'img/{name}.jpg'
     return (f'<div class="frame"><img src="{f}" alt="{E(alt)}"{size(f)} onerror="noImg(this)">'
             f'<div class="wait" aria-hidden="true"><b>{E(label)}</b><span>Chờ tệp {name}.jpg</span></div></div>')
-VE=['Tổng thống Maduro bị bịt mặt, còng tay trên tàu chiến USS Iwo Jima ngày 3/1.','Tổng thống Mỹ Donald Trump theo dõi chiến dịch của quân đội từ Florida, cùng với Giám đốc CIA John Ratcliffe (trái) và Ngoại trưởng Marco Rubio (phải).','Tổng thống Maduro bị áp giải đến tòa án New York ngày 5/1.']
+VE=['Tổng thống Maduro bị bịt mặt, còng tay trên tàu chiến USS Iwo Jima ngày 3/1. Ảnh: Truth Social/realDonaldTrump','Tổng thống Mỹ Donald Trump theo dõi chiến dịch của quân đội từ Florida, cùng với Giám đốc CIA John Ratcliffe (trái) và Ngoại trưởng Marco Rubio (phải). Ảnh: AP','Tổng thống Maduro bị áp giải đến tòa án New York ngày 5/1. Ảnh: Reuters','Tổng thống Mỹ Donald Trump ngày 27/10 phát biểu tại cuộc mít tinh vận động cho cuộc bầu cử giữa kỳ, phía trước tàu chở dầu Angerona, con tàu vận chuyển dầu thô từ Venezuela neo đậu tại Corpus Christi, bang Texas. Ảnh: Reuters']
 def fig(name,s,label='Ảnh tư liệu',cls='',alt=None):
     return f'<figure class="fig {cls}">{img(name,alt or s,label)}{cap(s)}</figure>'
 def video(vid,label,s=None):
@@ -38,6 +38,7 @@ def poll(key,q,opts):
       f'<label><input type="radio" name="{key}" id="{key}-{k+1}" value="{k+1}"><span>{t(o)}</span></label>' for k,o in enumerate(opts))+
       '</fieldset><p class="said" role="status">Chọn một phương án để bình chọn.</p></form>')
 def graphic(name,s,title): return f'<figure class="fig wide graphic"><iframe src="graphics/{name}.html" title="{title}" scrolling="no" loading="lazy"></iframe>{cap(s)}</figure>'
+def clip(name,s): return f'<figure class="fig wide graphic clip"><iframe src="graphics/{name}.html" title="Video: {s}" scrolling="no" loading="lazy" allow="autoplay" sandbox="allow-scripts"></iframe>{cap(s)}</figure>'
 def split(a,b,rev=False): return f'<div class="split{" rev" if rev else ""}"><div>{a}</div><div>{b}</div></div>'
 def chapter(n,slug,i,body,bg):
     d,h=P[i].split(': ',1)
@@ -61,9 +62,9 @@ intro=f'''
 <button type="button" class="go" id="go">Khởi hành {ARW}</button></div></div></div></section>'''
 c=[intro]
 c.append(chapter(1,'venezuela',7,
- p(8)+split(p(9),fig('e1-1',VE[0],'Ảnh 1/4'))+video('','Video mô phỏng chiến dịch đột kích')+
+ p(8)+clip('maduro','Mỹ bắt Tổng thống Venezuela Nicolas Maduro như thế nào.')+split(p(9),fig('e1-1',VE[0],'Ảnh 1/4'))+
  '<div class="duo wide">'+''.join(fig(f'e1-{k}',VE[k-1],f'Ảnh {k}/4') for k in(2,3))+'</div>'+
- p(12,13)+split(p(14),fig('e1-4',strip(15),'Ảnh 4/4'))+p(16),'bg-1'))
+ p(12,13)+split(p(14),fig('e1-4',VE[3],'Ảnh 4/4'))+p(16),'bg-1'))
 c.append(chapter(2,'iran',17,
  p(18,19,20)+video('461227','Chiến hạm Mỹ phóng tên lửa hành trình',P[22])+p(23,24)+
  split(p(27,28),fig('e2-hormuz',P[25]+'.','Đồ họa'))+p(29)+gallery(2,range(31,39),'Chiến sự qua ảnh')+poll('iran-2027',40,(41,42,43)),'bg-2'))

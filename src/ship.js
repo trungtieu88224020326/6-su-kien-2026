@@ -46,14 +46,14 @@ const Ship = (() => {
     const i = clamp(S.ch, 0, 5.999), a = pose[i | 0], b = pose[(i | 0) + 1], P = a.map((k, j) => lerp(k, b[j], i % 1)), h = S.hero, w = S.wide;
     const unit = w ? Math.min(vw * .062, vh * .115) : Math.min(vw * .105, vh * .062), px1 = H / vh;
     // đang đọc: thu nhỏ về lề phải (máy tính) hoặc thanh tên chương (điện thoại)
-    const rx = w ? .5 - Math.max(.085, 112 / W) : .5 - 46 / W, ry = w ? -.2 : .5 - 28 / H, rs = w ? .42 : 62 / (px1 * unit * .55 * SW), hx = w ? P[0] : 0, top = !w && Math.round(S.ch) === 1, hy = w ? P[1] : top ? .41 : .29, hs = w ? P[2] : top ? .8 : 1.25;
+    const rx = w ? .5 - Math.max(.085, 112 / W) : .5 - 46 / W, ry = w ? -.2 : .5 - 28 / H, rs = w ? .42 : 62 / (px1 * unit * .55 * SW), hx = w ? P[0] : 0, top = !w && [1, 4].includes(Math.round(S.ch)), hy = w ? P[1] : top ? .41 : .29, hs = w ? P[2] : top ? .8 : 1.25;
     const box = strip && S.ch > 5.4 ? strip.getBoundingClientRect() : null;
     if (!LD.on && box && box.bottom < H - 24) Object.assign(LD, { on: true, t: calm ? 99 : 0, x0: c.x, y0: c.y }); else if (LD.on && (!box || box.top > H * .95)) { LD.on = false; ribs.forEach(r => { r.hist.length = 0; }); }
     const lands = LD.on, v = calm || lands ? 0 : S.vel; c.v = D(c.v, v, 6, dt); c.b = D(c.b, S.boost, 4, dt); const sp = Math.min(1, Math.abs(c.v) + c.b), k = calm ? 60 : 5;
     c.x = D(c.x, lerp(rx, hx, h), k, dt); c.y = D(c.y, lerp(ry, hy, h), k, dt); c.s = D(c.s, lerp(rs, hs, h), k, dt); c.ry = D(c.ry, P[3], 4, dt); c.rx = D(c.rx, P[4], 4, dt); c.rz = D(c.rz, P[5], 4, dt); c.face = D(c.face, S.dir < 0 ? 1 : 0, 5, dt); // giữ hướng bay gần nhất, không tự quay đầu khi ngừng cuộn
     c.mx = D(c.mx, calm || !w ? 0 : clamp(mouse.x - c.x * 2, -1.4, 1.4), 5, dt); c.my = D(c.my, calm || !w ? 0 : clamp(mouse.y - c.y * 2, -1.4, 1.4), 5, dt);
     const UP = .10, look = c.mx * .3, h0 = clamp(c.ry - look, -.7, .1), h1 = clamp(-c.ry - look, -.1, .6), lean = h => Math.atan(Math.tan(h) * Math.sin(c.rx - c.my * .4)), rise = UP - lean(h0); // UP: góc chếch mũi lên so với phương ngang (radian); h0, h1: hướng mũi khi bay tới và khi bay ngược
-    let tilt = lerp(rise, -UP - lean(h1), c.face), air = 1, fire = 1, gear = 0, ground = 0, q = 0; const len = Math.min(w ? W * .4 : W * .72, 580);
+    let tilt = lerp(rise, -UP - lean(h1), c.face), air = 1, fire = 1, gear = 0, ground = 0, q = 0; const len = Math.min(w ? W * .26 : W * .48, 380);
     if (lands) {
       const old = LD.t; LD.t += dt; const e = clamp(LD.t / OUT, 0, 1), px = len / (px1 * SW) / (unit * .55); q = clamp((LD.t - OUT) / IN, 0, 1); ground = (.5 - (box.top + box.height * .5) / H) * vh; c.mx = c.my = 0; c.face = 0; tilt = rise;
       if (LD.t < OUT) { c.x = lerp(LD.x0, .95, e ** 2.4); c.y = LD.y0 + .16 * e ** 2; }

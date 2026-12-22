@@ -127,6 +127,8 @@
   /* Đồ họa cầu Crimea: khung tự báo chiều cao; bản một tệp giải nén khi sắp tới */
   const gr = $$('.graphic iframe'); addEventListener('message', e => { const f = gr.find(f => f.contentWindow === e.source), h = e.data?.graphicHeight; if (f && h > 50 && h < 3000) f.style.height = h + 'px'; });
   const gio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; gio.unobserve(e.target); const d = e.target.dataset.doc; if (d) e.target.srcdoc = new TextDecoder().decode(Uint8Array.from(atob(d), c => c.charCodeAt(0))); }), { rootMargin: '100% 100%' }); gr.forEach(f => gio.observe(f));
+  // video đồ họa: tự dừng khi cuộn qua
+  const cio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) e.target.contentWindow?.postMessage('pause', '*'); })); $$('.clip iframe').forEach(f => cio.observe(f));
 
   document.fonts?.ready.then(() => { if (horizontal) { measure(); ScrollTrigger.refresh(); } });
 })();
