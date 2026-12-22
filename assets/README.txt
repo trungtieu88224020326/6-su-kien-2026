@@ -7,3 +7,4 @@ Tàu con thoi 3D: assets/src/ship-model.js (hình dáng, màu), assets/src/ship.
 Video VnExpress: tìm data-video-id="461227" và "461141" trong index.html, thay khối .player bằng mã nhúng.
 Dựng lại sau khi sửa assets/src/build.py: python3 assets/src/build.py (tạo cả assets/dist/6-su-kien-2026.html, bản một tệp).
 Video đồ họa Venezuela: assets/graphics/maduro.html (tự chạy, có nhạc nền, dài 38 giây).
+Địa chỉ từng phần: /#venezuela, /#iran, /#nepal, /#bau-cu-my, /#cau-crimea, /#thuong-dinh (tự đổi khi cuộn; sửa tên ở biến marks và chapter() trong assets/src/build.py).

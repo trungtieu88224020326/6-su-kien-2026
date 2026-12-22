@@ -6,6 +6,7 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..'))
 P=json.load(open('assets/src/article.json')); E=html.escape
 def t(i): return E(P[i],quote=False)
 def p(*ii,cls=''): return ''.join(f'<p{" class="+cls if cls else ""}>{t(i)}</p>' for i in ii)
+def quote(i): return '<p class="quote">'+re.sub(r'(["”]), ',r'\1<br>',t(i),count=1)+'</p>' # người phát biểu xuống dòng riêng
 def strip(i): return re.sub(r'^Ảnh \d+:\s*','',P[i])
 def cap(s):
     m=re.search(r'\s*(Ảnh|Video|Đồ họa):\s*([\w /]+)\.?$',s)
@@ -72,7 +73,7 @@ c.append(chapter(2,'iran',17,
  p(18,19,20)+video('461227','Chiến hạm Mỹ phóng tên lửa hành trình',P[22])+p(23,24)+
  split(p(27,28),fig('e2-hormuz',P[25]+'.','Đồ họa'))+p(29)+gallery(2,range(31,39),'Chiến sự qua ảnh'),'bg-2'))
 c.append(chapter(3,'nepal',44,
- p(45,46)+video('461141','Thảm họa lũ quét Nepal',P[48])+p(49,50)+p(51,cls='quote').replace('”, ','”<br>')+gallery(3,range(53,59),'Thảm họa qua ảnh'),'bg-3'))
+ p(45,46)+video('461141','Thảm họa lũ quét Nepal',P[48])+p(49,50)+quote(51)+gallery(3,range(53,59),'Thảm họa qua ảnh'),'bg-3'))
 c.append(chapter(4,'bau-cu-my',63,
  '<div class="duo wide">'+fig('e4-1',strip(65),'Ảnh 1/2')+fig('e4-2',strip(66),'Ảnh 2/2')+'</div>'+p(67,68,69)+hemi+
  p(89)+fig('e4-cnn',P[91],'Đồ họa','wide')+p(93,94),'bg-4'))
@@ -81,7 +82,7 @@ c.append(chapter(5,'cau-crimea',95,
 end=f'''<section class="end" aria-labelledby="hend"><h3 id="hend" class="sr">Câu hỏi của phi thuyền</h3><p>{t(129)}</p>
 <div class="field" aria-hidden="true"><i class="far"></i><div class="strip"><i></i></div></div></section>'''
 c.append(chapter(6,'thuong-dinh',115,
- fig('e6-1',P[117],'Ảnh 1/2','wide')+p(119,120,121)+fig('e6-2',P[123],'Ảnh 2/2','wide')+p(125,126)+p(127,cls='quote')+end,'bg-6'))
+ fig('e6-1',P[117],'Ảnh 1/2','wide')+p(119,120,121)+fig('e6-2',P[123],'Ảnh 2/2','wide')+p(125,126)+quote(127)+end,'bg-6'))
 marks=[('venezuela','03/01','Venezuela'),('iran','28/02','Iran'),('nepal','26/08','Nepal'),('bau-cu-my','03/11','Bầu cử Mỹ'),('cau-crimea','17/11','Cầu Crimea'),('thuong-dinh','19/11','Thượng đỉnh 3 bên')]
 nav='<nav id="tl" aria-label="Dòng thời gian"><i class="fill"></i><a href="#mo-dau" class="home" aria-label="Về trang bìa"><b>2026</b></a>'+''.join(f'<a href="#{s}"><b>{d}</b><span>{n}</span></a>' for s,d,n in marks)+'</nav>'
 def page(css,js): return f'''<!DOCTYPE html>

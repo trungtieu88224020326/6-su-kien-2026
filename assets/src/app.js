@@ -10,6 +10,11 @@
 
   let horizontal = false, seg = [], now = -1, H = innerHeight, W = innerWidth, vel = 0;
 
+  /* Mỗi phần có địa chỉ riêng (#venezuela, #iran…): tự đổi khi cuộn tới, bấm mốc thì thêm vào lịch sử để nút Quay lại hoạt động */
+  let urlT = 0, ready = false; const urlOf = i => i > 0 ? '#' + chs[i].id : location.pathname + location.search;
+  const setUrl = (i, push) => { if ((i > 0 ? '#' + chs[i].id : '') !== location.hash) try { history[push ? 'pushState' : 'replaceState'](null, '', urlOf(i)); } catch (e) {} };
+  const syncUrl = () => { if (ready && now >= 0 && !$('#box').open) setUrl(now); };
+
   /* Trạng thái chung: ch = số chương dạng thập phân, read = phần đã đọc của chương */
   function mark(i, read, hero, ch) {
     const cols = [.6, 1, 1, 1, 1, 1, 1], narrow = innerWidth < 1024; if (narrow) cols[0] = 0;
@@ -17,7 +22,7 @@
     const sum = cols.reduce((a, b) => a + b), dot = k => k < 1 ? 0 : k > 6 ? sum : cols.slice(0, k).reduce((a, b) => a + b, 0) + cols[k] / 2;
     fill.style.transform = `scaleX(${(dot(i) + (dot(i + 1) - dot(i)) * read) / sum})`;
     Ship.set({ hero, ch, acc: parts[i].acc, wide: !narrow });
-    if (i !== now) { now = i; tl.style.setProperty('--now', i === 3 ? '#b9dbe4' : parts[i].acc); links.forEach((a, k) => { a.classList.toggle('on', k === i); a.classList.toggle('past', k < i); k === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); }); }
+    if (i !== now) { now = i; clearTimeout(urlT); urlT = setTimeout(syncUrl, 300); tl.style.setProperty('--now', i === 3 ? '#b9dbe4' : parts[i].acc); links.forEach((a, k) => { a.classList.toggle('on', k === i); a.classList.toggle('past', k < i); k === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); }); }
   }
 
   // Thanh tên chương trên điện thoại, cũng là chỗ đậu của phi thuyền khi đang đọc
@@ -75,12 +80,21 @@
   let py = scrollY, turn = 0, dir = 1; gsap.ticker.add(() => { const y = scrollY, d = (y - py) / innerHeight; py = y; turn = d * dir < 0 ? turn + Math.abs(d) : d ? 0 : turn; if (turn > .06) { dir = -dir; turn = 0; Ship.set({ dir }); } vel += (clamp(-1, 1, d * 14) - vel) * .15; const s = horizontal && seg.find(s => y < s.next), fly = s ? y > s.go : false; Ship.set({ vel: vel * (horizontal ? (fly ? 1 : .22) : .5) }); });
 
   /* Điều hướng */
-  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const i = chs.findIndex(c => '#' + c.id === a.getAttribute('href')); if (i < 0) return; e.preventDefault(); goTo(i); try { history.replaceState(null, '', a.getAttribute('href')); } catch (x) {} });
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const i = chs.findIndex(c => '#' + c.id === a.getAttribute('href')); if (i < 0) return; e.preventDefault(); setUrl(i, true); goTo(i); });
+  addEventListener('popstate', () => { const i = chs.findIndex(c => '#' + c.id === location.hash); if (i >= 0 || !location.hash) goTo(Math.max(0, i)); });
   addEventListener('keydown', e => { if (!horizontal || e.altKey || e.metaKey || e.ctrlKey || e.target.closest('input,textarea,.gal,dialog')) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); goTo(clamp(0, 6, now + d)); } });
   // Tab tới phần tử ngoài khung nhìn: đưa bài tới đúng chỗ
   document.addEventListener('focusin', e => { if (!horizontal || !e.target.matches(':focus-visible')) return; const i = parts.findIndex(p => p.inner.contains(e.target)); if (i < 0) return; const top = e.target.getBoundingClientRect().top - parts[i].inner.getBoundingClientRect().top; const y = seg[i].read + clamp(0, seg[i].over, top - H * .35); const r = e.target.getBoundingClientRect(); if (r.top < 40 || r.bottom > H - 90 || r.left < 0 || r.left > W) lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); });
   $('[data-hint]').onclick = () => to(horizontal ? seg[0].read + seg[0].over : $('.brief').getBoundingClientRect().top + scrollY);
-  const start = chs.findIndex(c => '#' + c.id === location.hash); if (start > 0) requestAnimationFrame(() => { const y = yOf(start); lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); });
+  // Mở thẳng địa chỉ của một phần thì tới đầu phần đó; tải lại trang thì về đúng chỗ đang đọc
+  const KEY = 'doc-toi', again = performance.getEntriesByType?.('navigation')[0]?.type !== 'navigate'; let kept = null; try { history.scrollRestoration = 'manual'; kept = again ? JSON.parse(sessionStorage.getItem(KEY)) : null; } catch (e) {}
+  const linked = chs.findIndex(c => '#' + c.id === location.hash), start = kept && (linked < 0 || linked === kept[0]) ? kept[0] : Math.max(0, linked), off = kept && start === kept[0] ? kept[1] : 0;
+  // đồ họa phía trước tải xong làm trang dài thêm: giữ đúng chỗ cho tới khi người đọc tự cuộn hoặc hết 6 giây
+  { const t0 = performance.now(), mine = ['wheel', 'touchstart', 'pointerdown', 'keydown']; let was = NaN, pin = setInterval(() => place(), 120);
+    const free = () => { clearInterval(pin); pin = 0; mine.forEach(n => removeEventListener(n, free, true)); if (!ready) { ready = true; syncUrl(); } };
+    const place = () => { const y = yOf(start) + off, t = performance.now() - t0; if (y > 0 && (y !== was || t < 1000) && Math.abs(y - scrollY) > 2) { lenis?.resize(); lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); py = scrollY; } was = y; if (t > 1000 && !ready) { ready = true; syncUrl(); } if (t > 6000 || !start && !off) free(); };
+    mine.forEach(n => addEventListener(n, free, { capture: true, passive: true })); requestAnimationFrame(place); }
+  addEventListener('pagehide', () => { try { sessionStorage.setItem(KEY, JSON.stringify([now, Math.round(scrollY - yOf(now))])); } catch (e) {} });
 
   /* Khởi hành: tăng tốc bay sang sự kiện đầu tiên */
   $('#go').onclick = () => { Ship.set({ boost: 1 }); goTo(1); setTimeout(() => Ship.set({ boost: 0 }), 1500); };
