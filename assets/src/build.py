@@ -84,7 +84,7 @@ c.append(chapter(4,'bau-cu-my',63,
  '<div class="duo wide">'+fig('e4-1',strip(65),'Ảnh 1/2')+fig('e4-2',strip(66),'Ảnh 2/2')+'</div>'+p(67,68,69)+hemi+
  p(89)+fig('e4-cnn',P[91],'Đồ họa','wide')+p(93,94),'bg-4'))
 c.append(chapter(5,'cau-crimea',95,
- p(97)+graphic('vitri','Vị trí cầu Crimea.','Đồ họa vị trí cầu Crimea','map')+p(98,99)+graphic('chiendich','Chiến dịch đánh sập cầu Crimea.','Đồ họa chiến dịch đánh sập cầu Crimea','xl')+p(102,103,104)+gallery(5,range(107,115),'Cuộc chiến tầm xa qua ảnh'),'bg-5'))
+ p(97)+graphic('vitri','Vị trí cầu Crimea.','Đồ họa vị trí cầu Crimea','map')+p(98,99)+graphic('chiendich','Chiến dịch đánh sập cầu Crimea.','Đồ họa chiến dịch đánh sập cầu Crimea','xl')+p(102,103,104)+gallery(5,range(107,115),'Chiến sự qua ảnh'),'bg-5'))
 end=f'''<section class="end" aria-labelledby="hend"><h3 id="hend" class="sr">Câu hỏi của phi thuyền</h3><p>{t(129)}</p>
 <div class="field" aria-hidden="true"><i class="far"></i><div class="strip"><i></i></div></div></section>'''
 c.append(chapter(6,'thuong-dinh',115,

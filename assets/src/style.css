@@ -34,14 +34,14 @@ h3{font:700 clamp(21px,1.75vw,27px)/1.35 var(--serif)}
 .hint{margin-top:28px;background:none;border:0;padding:10px 0;display:flex;gap:12px;align-items:center;font-weight:700}.hint svg,.go svg{width:22px;transition:transform .3s}
 .hint svg{transform:rotate(90deg)}.go{display:inline-flex;align-items:center;gap:14px;background:var(--acc);color:var(--bg);border:0;font-weight:700;padding:14px 28px;min-height:50px;border-radius:99px}.go:hover svg{transform:translateX(5px)}
 
-.body{padding:56px max(var(--gut),calc((100% - var(--col))/2)) calc(var(--tl) + 88px);display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
-.body p{color:var(--ink)}
-.quote{margin-block:34px;padding:40px 0 38px;border-block:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr);row-gap:22px}
+.body{padding:56px max(var(--gut),calc((100% - var(--col))/2)) calc(var(--tl) + 88px);display:grid;grid-template-columns:minmax(0,1fr);gap:0;--gp:26px;--gb:48px}
+.body>*+*{margin-top:var(--gb)}.body>p+:is(p,.split){margin-top:var(--gp)}
+.body p{color:var(--ink);text-wrap:pretty}
+.quote{padding:40px 0 38px;border-block:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr);row-gap:22px}
 .quote .mark{font:700 104px/1 var(--serif);height:46px;color:var(--acc);user-select:none}
 .quote blockquote{margin:0;font:400 clamp(21px,2.15vw,31px)/1.55 var(--serif);text-wrap:balance}
 .quote figcaption{font:400 16px/1.6 var(--sans);color:var(--soft);padding:0;text-wrap:pretty}.quote figcaption b{color:var(--acc);font-weight:700;font-size:18px}
-.body>:is(.wide,.split){margin-block:22px}
-.split,.duo{display:grid;gap:28px}.split>div:first-child{display:grid;gap:26px;align-content:start}
+.split{display:grid;gap:var(--gb)}.duo{display:grid;gap:28px}.split>div:first-child{display:grid;gap:var(--gp);align-content:start}
 .fig img{display:block;width:100%;height:auto;cursor:zoom-in}
 .frame .wait{display:none}.frame.empty .wait{display:grid}
 .wait{aspect-ratio:3/2;place-content:center;justify-items:center;text-align:center;gap:6px;background:var(--pane);border:1px solid var(--line);padding:16px}
@@ -66,7 +66,7 @@ figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{f
 .shipsvg img{display:block;width:100%;height:auto}
 /* Phần kết: câu hỏi phía trên, đường băng phía dưới để phi thuyền đáp xuống */
 .ch[data-n="6"] .body{padding-bottom:0}
-.body .end{margin:40px calc(-1*max(var(--gut),(100vw - var(--col))/2)) 0;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:linear-gradient(transparent,#0a1230 55%)}
+.body .end{margin:var(--gb) calc(-1*max(var(--gut),(100vw - var(--col))/2)) 0;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:linear-gradient(transparent,#0a1230 55%)}
 .body .end p{padding:clamp(56px,11svh,120px) max(var(--gut),(100% - var(--col))/2) 0;font:700 clamp(19px,1.75vw,27px)/1.6 var(--serif)}
 .field{position:relative;height:clamp(330px,52svh,560px);flex:none}
 .field .far{position:absolute;inset:auto 0 calc(var(--tl) + 168px);height:90px;background:radial-gradient(60% 100% at 50% 100%,#e0b26d38,transparent),radial-gradient(circle at 50% 50%,#ffd9a0 0 1px,transparent 1.6px) 0 74px/47px 9px repeat-x,radial-gradient(circle at 50% 50%,#ffe9c8 0 1px,transparent 1.5px) 13px 80px/71px 9px repeat-x;border-bottom:1px solid #e0b26d55}
@@ -148,3 +148,6 @@ figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{f
 @media(max-width:640px){.gal li{width:100%;scroll-snap-align:start}}
 @media(max-width:560px){:root{--tl:60px}.gal h3{flex-basis:100%}.count{flex:1}#tl a{padding:8px 1px 0}#tl b{font-size:13px}#tl span{font-size:clamp(10px,2.75vw,12px);letter-spacing:-.01em;line-height:1.2;white-space:normal}.seg{width:100%}.seg button{flex:1;padding:0 8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 19/11: chừa thanh đầu trang để thấy trọn đầu ba lãnh đạo; màn hình dọc thu ảnh cho đủ ba gương mặt */
+.ch[data-n="6"] .bg>img{top:var(--top);height:calc(100% - var(--top));object-position:50% 0}
+@media(max-width:1023px) and (orientation:portrait){.ch[data-n="6"] .bg>img{height:88vw;object-position:61% 0;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}}
