@@ -33,10 +33,6 @@ def gallery(ev,ids,title):
     return (f'<section class="gal wide xl" aria-label="{title}"><header><h3>{title}</h3><span class="count" aria-live="polite">1-2/{n}</span>'
             f'<button type="button" data-dir="-1" aria-label="Ảnh trước">{ARW}</button><button type="button" data-dir="1" aria-label="Ảnh sau">{ARW}</button></header><ul tabindex="0">{li}</ul></section>')
 ARW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>'
-def poll(key,q,opts):
-    return (f'<form class="poll" data-poll="{key}"><fieldset><legend>{re.sub(':$','?',t(q))}</legend>'+''.join(
-      f'<label><input type="radio" name="{key}" id="{key}-{k+1}" value="{k+1}"><span>{t(o)}</span></label>' for k,o in enumerate(opts))+
-      '</fieldset><p class="said" role="status">Chọn một phương án để bình chọn.</p></form>')
 def graphic(name,s,title,cls=''): return f'<figure class="fig wide graphic {cls}"><iframe src="assets/graphics/{name}.html" title="{title}" scrolling="no" loading="lazy"></iframe>{cap(s)}</figure>'
 def clip(name,s): return f'<figure class="fig wide graphic clip"><iframe src="assets/graphics/{name}.html" title="Video: {s}" scrolling="no" loading="lazy" allow="autoplay" sandbox="allow-scripts"></iframe>{cap(s)}</figure>'
 def split(a,b,rev=False): return f'<div class="split{" rev" if rev else ""}"><div>{a}</div><div>{b}</div></div>'
@@ -67,9 +63,9 @@ c.append(chapter(1,'venezuela',7,
  p(12,13)+split(p(14),fig('e1-4',VE[3],'Ảnh 4/4'))+p(16),'bg-1'))
 c.append(chapter(2,'iran',17,
  p(18,19,20)+video('461227','Chiến hạm Mỹ phóng tên lửa hành trình',P[22])+p(23,24)+
- split(p(27,28),fig('e2-hormuz',P[25]+'.','Đồ họa'))+p(29)+gallery(2,range(31,39),'Chiến sự qua ảnh')+poll('iran-2027',40,(41,42,43)),'bg-2'))
+ split(p(27,28),fig('e2-hormuz',P[25]+'.','Đồ họa'))+p(29)+gallery(2,range(31,39),'Chiến sự qua ảnh'),'bg-2'))
 c.append(chapter(3,'nepal',44,
- p(45,46)+video('461141','Thảm họa lũ quét Nepal',P[48])+p(49,50)+p(51,cls='quote')+gallery(3,range(53,59),'Thảm họa qua ảnh')+poll('khi-hau-2027',60,(61,62)),'bg-3'))
+ p(45,46)+video('461141','Thảm họa lũ quét Nepal',P[48])+p(49,50)+p(51,cls='quote').replace('”, ','”<br>')+gallery(3,range(53,59),'Thảm họa qua ảnh'),'bg-3'))
 c.append(chapter(4,'bau-cu-my',63,
  '<div class="duo wide">'+fig('e4-1',strip(65),'Ảnh 1/2')+fig('e4-2',strip(66),'Ảnh 2/2')+'</div>'+p(67,68,69)+hemi+
  p(89)+fig('e4-cnn',P[91],'Đồ họa','wide')+p(93,94),'bg-4'))

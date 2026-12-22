@@ -9,7 +9,6 @@
   if (lenis) { lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
 
   let horizontal = false, seg = [], now = -1, H = innerHeight, W = innerWidth, vel = 0;
-  const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
   /* Trạng thái chung: ch = số chương dạng thập phân, read = phần đã đọc của chương */
   function mark(i, read, hero, ch) {
@@ -50,11 +49,12 @@
   /* Điện thoại, máy tính bảng: cuộn dọc tự nhiên */
   function drawV() {
     const h = innerHeight; let i = 0; const r = parts.map(p => p.c.getBoundingClientRect()); r.forEach((b, k) => { if (b.top < h * .5) i = k; });
-    const b = r[i], read = clamp(0, 1, -b.top / Math.max(1, b.height - h)), hero = clamp(0, 1, 1 - Math.abs(b.top) / (h * .3));
-    mark(i, read, hero, i); chapterBar(i, b.top);
+    const b = r[i], read = clamp(0, 1, -b.top / Math.max(1, b.height - h)), j = Math.max(0, r.findLastIndex(b => b.top <= 1)), f = r[j + 1] ? clamp(0, 1, 1 - r[j + 1].top / h) : 0, hero = clamp(0, 1, 1 + r[j].top / (h * .3));
+    mark(i, read, hero, j + f); // j + f: đang ở chương j, chương sau đã trượt vào f phần màn hình
+    chapterBar(i, b.top);
   }
   const yOf = i => horizontal ? seg[i].read : parts[i].c.getBoundingClientRect().top + scrollY;
-  function to(y, far = 1, done) { lenis ? lenis.scrollTo(y, { onComplete: done, duration: clamp(1.2, 3.4, 1.2 + far * .45), easing: gsap.parseEase('power2.inOut'), force: true }) : scrollTo(0, y); }
+  let leap; function to(y, far = 1, done) { Ship.set({ jump: true }); clearTimeout(leap); leap = setTimeout(() => Ship.set({ jump: false }), lenis ? clamp(1.2, 3.4, 1.2 + far * .45) * 1000 : 100); lenis ? lenis.scrollTo(y, { onComplete: done, duration: clamp(1.2, 3.4, 1.2 + far * .45), easing: gsap.parseEase('power2.inOut'), force: true }) : scrollTo(0, y); }
   // đồ họa có thể tải xong giữa đường bay làm bài dài thêm: tới nơi thì chỉnh lại cho đúng mốc
   const goTo = i => to(yOf(i), Math.abs(i - Math.max(0, now)), () => setTimeout(() => { const d = yOf(i) - scrollY; if (Math.abs(d) > 2 && Math.abs(d) < innerHeight) { lenis.scrollTo(yOf(i), { immediate: true, force: true }); py = scrollY; } }, 180));
 
@@ -116,9 +116,6 @@
   let tx = NaN, ty = 0; box.addEventListener('touchstart', e => { const t = e.touches; [tx, ty] = t.length === 1 && !e.target.closest('.note') ? [t[0].clientX, t[0].clientY] : [NaN, 0]; }, { passive: true });
   box.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty, d = Math.abs(dx) > Math.abs(dy) ? dx : dy; if ((visualViewport?.scale ?? 1) < 1.05 && Math.abs(dx) >= 0 && Math.abs(d) > 50) step(d < 0 ? 1 : -1); });
   { const m = location.hash.match(LG); if (m && pics[m[1]]) openBox(+m[1]); }
-
-  /* Bình chọn: lưu tại trình duyệt, phát sự kiện "poll:vote" để nối hệ thống bình chọn thật */
-  $$('.poll').forEach(f => { const k = f.dataset.poll, out = $('.said', f), say = v => { const o = f.querySelector(`input[value="${v}"]`); if (!o) return; o.checked = true; out.textContent = 'Đã ghi nhận lựa chọn của bạn. Bạn có thể chọn lại.'; }; const v = store.get('poll:' + k); if (v) say(v); f.addEventListener('change', e => { store.set('poll:' + k, e.target.value); say(e.target.value); f.dispatchEvent(new CustomEvent('poll:vote', { bubbles: true, detail: { poll: k, option: +e.target.value } })); }); });
 
   /* Bán nguyệt ghế quốc hội */
   const DATA = { s: { name: 'Thượng viện', n: 100, d: [47, 56], maj: 51, rows: 5 }, h: { name: 'Hạ viện', n: 435, d: [215, 260], maj: 218, rows: 11 } }, blue = '#4d8dff', red = '#f04a45';

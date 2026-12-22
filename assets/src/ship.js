@@ -2,7 +2,7 @@
 // kèm vệt sáng từ các ống phụt. app.js gọi Ship.set({...}) mỗi khi vị trí cuộn đổi.
 const Ship = (() => {
   const cv = document.getElementById('gl'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const S = { hero: 1, ch: 0, vel: 0, boost: 0, dir: 1, acc: '#fff', wide: true };
+  const S = { hero: 1, ch: 0, vel: 0, boost: 0, dir: 1, acc: '#fff', wide: true, jump: false };
   const fallback = () => { cv.remove(); const d = document.createElement('div'); d.className = 'shipsvg'; d.innerHTML = `<img src="${SHIP_IMG}" alt="">`; document.body.append(d); return { set() {}, state: S, step() {} }; };
   if (!window.THREE) return fallback();
   let gl; try { gl = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); } catch (e) { return fallback(); }
@@ -28,12 +28,12 @@ const Ship = (() => {
   });
   const glows = jets.map(({ at, r }) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ ...blend, uniforms: { k: { value: 1 } }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float k;varying vec2 u;void main(){float d=length(u),a=pow(max(1.-d,0.),2.4)*k;vec3 c=mix(vec3(.2,.5,1.),vec3(.92,.98,1.),smoothstep(.55,0.,d));gl_FragColor=vec4(c*a,a*.5);}' })); m.position.copy(at); m.renderOrder = 3; m.scale.setScalar(r * 5.4); sc.add(m); return m; });
 
-  let W, H, vh, vw; const size = () => { W = innerWidth; H = innerHeight; gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); gl.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); vh = 2 * Math.tan(14 * Math.PI / 180) * 20; vw = vh * W / H; ribs.forEach(r => { r.hist.length = 0; }); };
+  let W, H, vh, vw, foot = 62; const size = () => { foot = document.getElementById('tl')?.offsetHeight || 62; W = innerWidth; H = innerHeight; gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); gl.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); vh = 2 * Math.tan(14 * Math.PI / 180) * 20; vw = vh * W / H; ribs.forEach(r => { r.hist.length = 0; }); };
   size(); addEventListener('resize', size);
   const mouse = { x: 0, y: 0 }; addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { mouse.x = e.clientX / W * 2 - 1; mouse.y = 1 - e.clientY / H * 2; } });
   // Tư thế ở trang mở mỗi chương: x, y (tỉ lệ màn hình), cỡ, hướng mũi, độ thấy mặt trên, nghiêng cánh
   const pose = [[.27, .19, 1.3, -.62, .5, 0], [.37, .31, .8, -.5, .42, -.08], [.28, .12, 1, -.6, .42, .1], [.27, .2, 1, -.7, .55, -.12], [.4, .31, .66, -.45, .42, .1], [.27, .2, 1, -.62, .5, -.15], [.27, .27, .85, -.55, .45, .1]];
-  const c = { x: .9, y: .1, s: .3, ry: 0, rx: 0, rz: 0, mx: 0, my: 0, v: 0, b: 0, face: 0, g: 0, room: 200 }, tint = new THREE.Color(), dir = new THREE.Vector3(), pt = new THREE.Vector3();
+  const c = { x: .9, y: .1, s: .3, ry: 0, rx: 0, rz: 0, mx: 0, my: 0, v: 0, b: 0, face: 0, g: 0, room: 200, out: false, gone: false, enter: false, push: 0 }, tint = new THREE.Color(), dir = new THREE.Vector3(), pt = new THREE.Vector3();
   // Cảnh đáp ở phần kết: bay vụt khỏi khung hình, vòng lại từ bên trái, hạ càng, chạm đường băng rồi lăn tới khi dừng
   const gals = [...document.querySelectorAll('.xl')], strip = document.querySelector('.strip'), LD = { on: false, t: 0, x0: 0, y0: 0 }, OUT = .9, IN = 3.6, TD = .6, SLOPE = Math.atan(Math.tan(.42) * Math.sin(.26));
   const flat = (w, h, frag) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ ...blend, depthTest: false, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float k;varying vec2 u;void main(){float a=pow(max(1.-length(u),0.),1.5)*k;' + frag + '}' })); m.visible = false; m.scale.set(w, h, 1); sc.add(m); return m; };
@@ -43,17 +43,25 @@ const Ship = (() => {
   let last = 0, run = 0;
   const frame = now => {
     const t = now / 1000, dt = Math.min(.05, Math.max(.001, t - last)); last = t;
-    const i = clamp(S.ch, 0, 5.999), a = pose[i | 0], b = pose[(i | 0) + 1], P = a.map((k, j) => lerp(k, b[j], i % 1)), h = S.hero, w = S.wide;
+    const i = clamp(S.ch, 0, 5.999), a = pose[i | 0], b = pose[(i | 0) + 1], P = a.map((k, j) => lerp(k, b[j], i % 1)), w = S.wide, n = S.ch | 0, f = S.ch - n, h = f ? Math.max(n ? 0 : S.hero, THREE.MathUtils.smoothstep(f, 0, .5)) : n ? 0 : S.hero;
     const unit = w ? Math.min(vw * .062, vh * .115) : Math.min(vw * .105, vh * .062), px1 = H / vh;
     // đang đọc: thu nhỏ về lề phải (máy tính) hoặc thanh tên chương (điện thoại)
     // khối rộng 1100px (slide ảnh, đồ họa) đi ngang tầm tàu: tàu thu vào phần lề còn trống để không che nội dung
-    const wall = w ? gals.map(g => g.getBoundingClientRect()).find(r => r.left > 0 && r.right < W && r.top < H * .7 + 170 && r.bottom > H * .7 - 170) : null; if (wall) c.room = W - wall.right; c.g = D(c.g, wall ? 1 - h : 0, 7, dt);
-    const one = px1 * unit * .55 * SW, side = Math.max(.085, 112 / W);
-    const rx = w ? .5 - lerp(side, Math.min(side, c.room * .48 / W), c.g) : .5 - 46 / W, ry = w ? -.2 : .5 - 28 / H, rs = w ? lerp(.42, Math.min(.42, (c.room - 22) / one), c.g) : 62 / one, hx = w ? P[0] : 0, top = !w && [1, 4].includes(Math.round(S.ch)), hy = w ? P[1] : top ? .41 : .29, hs = w ? P[2] : top ? .8 : 1.25;
+    const one = px1 * unit * .55 * SW, side = Math.max(.085, 112 / W), low = H - foot - 14 - one * .42 * .24; // low: cao độ bay khi đang đọc, ngay trên dòng thời gian
+    const wall = w ? gals.map(g => g.getBoundingClientRect()).find(r => r.left > 0 && r.right < W && r.top < low + 170 && r.bottom > low - 170) : null; if (wall) c.room = W - wall.right; c.g = D(c.g, wall ? 1 - h : 0, 7, dt);
+    const rx = w ? .5 - lerp(side, Math.min(side, c.room * .48 / W), c.g) : .5 - 46 / W, ry = w ? .5 - low / H : .5 - 28 / H, rs = w ? lerp(.42, Math.min(.42, (c.room - 22) / one), c.g) : 62 / one, hx = w ? P[0] : 0, top = !w && [1, 4].includes(Math.round(S.ch)), hy = w ? P[1] : top ? .41 : .29, hs = w ? P[2] : top ? .8 : 1.25;
     const box = strip && S.ch > 5.4 ? strip.getBoundingClientRect() : null;
-    if (!LD.on && box && box.bottom < H - 24) Object.assign(LD, { on: true, t: calm ? 99 : 0, x0: c.x, y0: c.y }); else if (LD.on && (!box || box.top > H * .95)) { LD.on = false; ribs.forEach(r => { r.hist.length = 0; }); }
+    if (!LD.on && box && box.bottom < H - 24) Object.assign(LD, { on: true, t: calm ? 99 : c.gone ? OUT : 0, x0: c.x, y0: c.y }); else if (LD.on && (!box || box.top > H * .95)) { c.out = c.gone = c.enter = false; LD.on = false; ribs.forEach(r => { r.hist.length = 0; }); }
     const lands = LD.on, v = calm || lands ? 0 : S.vel; c.v = D(c.v, v, 6, dt); c.b = D(c.b, S.boost, 4, dt); const sp = Math.min(1, Math.abs(c.v) + c.b), k = calm ? 60 : 5;
-    c.x = D(c.x, lerp(rx, hx, h), k, dt); c.y = D(c.y, lerp(ry, hy, h), k, dt); c.s = D(c.s, lerp(rs, hs, h), k, dt); c.ry = D(c.ry, P[3], 4, dt); c.rx = D(c.rx, P[4], 4, dt); c.rz = D(c.rz, P[5], 4, dt); c.face = D(c.face, S.dir < 0 ? 1 : 0, 5, dt); // giữ hướng bay gần nhất, không tự quay đầu khi ngừng cuộn
+    // Chuyển chương: tàu bay vụt khỏi khung hình theo chiều cuộn, nhường ảnh mở chương; đọc tiếp thì bay vào từ phía đối diện
+    const away = !lands && S.ch > 0 && (f ? f > .5 : S.hero > .3) || S.jump && c.out && S.ch > .5, tx = lerp(rx, hx, h), edge = .52 + .7 * SW * unit * c.s * .55 / vw;
+    if (away) { if (!c.out) { c.out = true; c.enter = false; c.push = .25; } c.push += dt * 2.6; c.x += (S.dir < 0 ? -1 : 1) * c.push * dt; if (calm || Math.abs(c.x) > edge) c.gone = true; }
+    else {
+      if (c.out) { c.out = false; if (c.gone) { c.gone = false; c.enter = true; c.x = calm ? tx : S.dir < 0 ? edge : -edge; c.y = lerp(ry, hy, h); c.s = lerp(rs, hs, h); ribs.forEach(r => { r.hist.length = 0; }); } }
+      c.x = D(c.x, tx, c.enter ? 2.6 : k, dt); if (Math.abs(c.x - tx) < .02) c.enter = false;
+    }
+    if (lands) c.gone = false;
+    c.y = D(c.y, lerp(ry, hy, h), k, dt); c.s = D(c.s, lerp(rs, hs, h), k, dt); c.ry = D(c.ry, P[3], 4, dt); c.rx = D(c.rx, P[4], 4, dt); c.rz = D(c.rz, P[5], 4, dt); c.face = D(c.face, S.dir < 0 ? 1 : 0, 5, dt); // giữ hướng bay gần nhất, không tự quay đầu khi ngừng cuộn
     c.mx = D(c.mx, calm || !w ? 0 : clamp(mouse.x - c.x * 2, -1.4, 1.4), 5, dt); c.my = D(c.my, calm || !w ? 0 : clamp(mouse.y - c.y * 2, -1.4, 1.4), 5, dt);
     const UP = .10, look = c.mx * .3, h0 = clamp(c.ry - look, -.7, .1), h1 = clamp(-c.ry - look, -.1, .6), lean = h => Math.atan(Math.tan(h) * Math.sin(c.rx - c.my * .4)), rise = UP - lean(h0); // UP: góc chếch mũi lên so với phương ngang (radian); h0, h1: hướng mũi khi bay tới và khi bay ngược
     let tilt = lerp(rise, -UP - lean(h1), c.face), air = 1, fire = 1, gear = 0, ground = 0, q = 0; const len = Math.min(w ? W * .26 : W * .48, 380);
@@ -91,7 +99,7 @@ const Ship = (() => {
       }
       r.m.geometry.attributes.position.needsUpdate = true; r.m.material.uniforms.k.value = (.62 + sp * .38) * fl * fire; glows[j].material.uniforms.k.value = (.6 + sp * .4) * fl * fire;
     });
-    gl.render(sc, cam);
+    ship.visible = !c.gone; ribs.forEach((r, j) => { r.m.visible = glows[j].visible = !c.gone; }); gl.render(sc, cam);
   };
   let auto = true; const loop = n => { if (auto) requestAnimationFrame(loop); if (!document.hidden) frame(n); }; requestAnimationFrame(loop);
   return { set(o) { Object.assign(S, o); }, state: S, step(n) { auto = false; frame(n); } };
