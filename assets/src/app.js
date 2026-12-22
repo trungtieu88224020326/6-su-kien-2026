@@ -159,6 +159,9 @@
   const gio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; gio.unobserve(e.target); const d = e.target.dataset.doc; if (d) e.target.srcdoc = new TextDecoder().decode(Uint8Array.from(atob(d), c => c.charCodeAt(0))); }), { rootMargin: '100% 100%' }); gr.forEach(f => gio.observe(f));
   // video đồ họa: tự dừng khi cuộn qua
   const cio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) e.target.contentWindow?.postMessage('pause', '*'); })); $$('.clip iframe').forEach(f => cio.observe(f));
+  // Video VnExpress nằm ở tên miền khác nên không gửi lệnh dừng được: người đọc đã bấm phát rồi cuộn đi thì nạp lại khung để tắt tiếng
+  const played = new Set(); addEventListener('blur', () => setTimeout(() => { const f = document.activeElement; if (f?.matches?.('.iframe-container iframe')) played.add(f); }));
+  const vio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && !document.fullscreenElement && played.delete(e.target)) { e.target.src = e.target.src; window.focus(); } })); $$('.iframe-container iframe').forEach(f => vio.observe(f));
 
   document.fonts?.ready.then(() => { if (horizontal) { measure(); ScrollTrigger.refresh(); } });
 })();

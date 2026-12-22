@@ -29,9 +29,11 @@ VE=['Tổng thống Maduro bị bịt mặt, còng tay trên tàu chiến USS Iw
 def fig(name,s,label='Ảnh tư liệu',cls='',alt=None):
     return f'<figure class="fig {cls}">{img(name,alt or s,label)}{cap(s)}</figure>'
 def video(vid,label,s=None):
-    v=f' data-video-id="{vid}"' if vid else ''
-    return (f'<figure class="fig wide video"{v}><div class="player"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38"/><path d="M33 26v28l22-14z"/></svg>'
-            f'<b>{label}</b><span>{"Video ID: "+vid if vid else "Khung chờ video"}</span></div>{cap(s) if s else ""}</figure>')
+    # trình phát VnExpress, tỷ lệ 16:9; [articleID] do hệ thống bài viết điền
+    return (f'<figure class="fig wide video"><div class="video-container"><div class="video-view"><div class="iframe-container">'
+            f'<iframe data-image="1" data-status="stop" data-view="outview" class="iframe_video_block parser_player_vnexpress clearfix" id="player_{vid}_0" title="Video: {label}" '
+            f'src="https://video.vnexpress.net/parser.html?id={vid}&amp;t=2&amp;ft=video&amp;si=1003159&amp;ap=0&amp;ishome=0&amp;player_id={vid}_0&amp;articleId=[articleID]" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>'
+            f'</div></div></div>{cap(s) if s else ""}</figure>')
 def ratio(name):
     try:
         from PIL import Image
