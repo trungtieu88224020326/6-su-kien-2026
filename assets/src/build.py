@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Dựng index.html từ bài viết gốc (src/article.json) và dựng bản một tệp.
-Chạy: python3 src/build.py            (ảnh đặt trong img/, xem img/README.txt)"""
+"""Dựng index.html từ bài viết gốc (assets/src/article.json) và dựng bản một tệp.
+Chạy: python3 assets/src/build.py     (ảnh đặt trong assets/img/)"""
 import json,re,html,base64,os,glob
-os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
-P=json.load(open('src/article.json')); E=html.escape
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..'))
+P=json.load(open('assets/src/article.json')); E=html.escape
 def t(i): return E(P[i],quote=False)
 def p(*ii,cls=''): return ''.join(f'<p{" class="+cls if cls else ""}>{t(i)}</p>' for i in ii)
 def strip(i): return re.sub(r'^Ảnh \d+:\s*','',P[i])
@@ -17,7 +17,7 @@ def size(f):
         w,h=Image.open(f).size; return f' width="{w}" height="{h}"'
     except Exception: return ''
 def img(name,alt,label):
-    f=f'img/{name}.jpg'
+    f=f'assets/img/{name}.jpg'
     return (f'<div class="frame"><img src="{f}" alt="{E(alt)}"{size(f)} onerror="noImg(this)">'
             f'<div class="wait" aria-hidden="true"><b>{E(label)}</b><span>Chờ tệp {name}.jpg</span></div></div>')
 VE=['Tổng thống Maduro bị bịt mặt, còng tay trên tàu chiến USS Iwo Jima ngày 3/1. Ảnh: Truth Social/realDonaldTrump','Tổng thống Mỹ Donald Trump theo dõi chiến dịch của quân đội từ Florida, cùng với Giám đốc CIA John Ratcliffe (trái) và Ngoại trưởng Marco Rubio (phải). Ảnh: AP','Tổng thống Maduro bị áp giải đến tòa án New York ngày 5/1. Ảnh: Reuters','Tổng thống Mỹ Donald Trump ngày 27/10 phát biểu tại cuộc mít tinh vận động cho cuộc bầu cử giữa kỳ, phía trước tàu chở dầu Angerona, con tàu vận chuyển dầu thô từ Venezuela neo đậu tại Corpus Christi, bang Texas. Ảnh: Reuters']
@@ -30,19 +30,19 @@ def video(vid,label,s=None):
 def gallery(ev,ids,title):
     n=len(ids)
     li=''.join(f'<li><figure class="fig">{img(f"e{ev}-{k+1}",strip(i),f"Ảnh {k+1}/{n}")}{cap(strip(i))}</figure></li>' for k,i in enumerate(ids))
-    return (f'<section class="gal wide" aria-label="{title}"><header><h3>{title}</h3><span class="count" aria-live="polite">1/{n}</span>'
+    return (f'<section class="gal wide" aria-label="{title}"><header><h3>{title}</h3><span class="count" aria-live="polite">1-2/{n}</span>'
             f'<button type="button" data-dir="-1" aria-label="Ảnh trước">{ARW}</button><button type="button" data-dir="1" aria-label="Ảnh sau">{ARW}</button></header><ul tabindex="0">{li}</ul></section>')
 ARW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>'
 def poll(key,q,opts):
     return (f'<form class="poll" data-poll="{key}"><fieldset><legend>{re.sub(':$','?',t(q))}</legend>'+''.join(
       f'<label><input type="radio" name="{key}" id="{key}-{k+1}" value="{k+1}"><span>{t(o)}</span></label>' for k,o in enumerate(opts))+
       '</fieldset><p class="said" role="status">Chọn một phương án để bình chọn.</p></form>')
-def graphic(name,s,title): return f'<figure class="fig wide graphic"><iframe src="graphics/{name}.html" title="{title}" scrolling="no" loading="lazy"></iframe>{cap(s)}</figure>'
-def clip(name,s): return f'<figure class="fig wide graphic clip"><iframe src="graphics/{name}.html" title="Video: {s}" scrolling="no" loading="lazy" allow="autoplay" sandbox="allow-scripts"></iframe>{cap(s)}</figure>'
+def graphic(name,s,title,cls=''): return f'<figure class="fig wide graphic {cls}"><iframe src="assets/graphics/{name}.html" title="{title}" scrolling="no" loading="lazy"></iframe>{cap(s)}</figure>'
+def clip(name,s): return f'<figure class="fig wide graphic clip"><iframe src="assets/graphics/{name}.html" title="Video: {s}" scrolling="no" loading="lazy" allow="autoplay" sandbox="allow-scripts"></iframe>{cap(s)}</figure>'
 def split(a,b,rev=False): return f'<div class="split{" rev" if rev else ""}"><div>{a}</div><div>{b}</div></div>'
 def chapter(n,slug,i,body,bg):
     d,h=P[i].split(': ',1)
-    f=f'img/{bg}.jpg'
+    f=f'assets/img/{bg}.jpg'
     return f'''
 <section class="ch" id="{slug}" data-n="{n}" aria-labelledby="h{n}">
 <div class="bg" aria-hidden="true"><img src="{f}" alt="" onerror="this.remove()"></div><div class="shade" aria-hidden="true"></div>
@@ -55,7 +55,7 @@ hemi='''<section class="power wide" aria-labelledby="pw"><header><h3 id="pw">Cá
 cd=t(6); m=re.match(r'(.*?)(3…2…1…)(.*)$',cd)
 intro=f'''
 <section class="ch intro" id="mo-dau" data-n="0" aria-labelledby="h0">
-<div class="bg" aria-hidden="true"><img src="img/bg-0.jpg" alt=""></div><div class="shade" aria-hidden="true"></div>
+<div class="bg" aria-hidden="true"><img src="assets/img/bg-0.jpg" alt=""></div><div class="shade" aria-hidden="true"></div>
 <div class="inner"><header class="hero"><div><h1 id="h0">{t(0)}</h1><p class="lead">{t(1).replace("LEAD: ","")}</p>
 <button type="button" class="hint" data-hint>Cuộn để gặp phi thuyền {ARW}</button></div></header>
 <div class="body brief"><div class="say"><p class="hello">{t(3)}</p>{p(4,5)}<p>{m[1].strip()}</p>
@@ -74,7 +74,7 @@ c.append(chapter(4,'bau-cu-my',63,
  '<div class="duo wide">'+fig('e4-1',strip(65),'Ảnh 1/2')+fig('e4-2',strip(66),'Ảnh 2/2')+'</div>'+p(67,68,69)+hemi+
  p(89)+fig('e4-cnn',P[91],'Đồ họa','wide')+p(93,94),'bg-4'))
 c.append(chapter(5,'cau-crimea',95,
- p(97)+graphic('vitri','Vị trí cầu Crimea.','Đồ họa vị trí cầu Crimea')+p(98,99)+graphic('chiendich','Chiến dịch đánh sập cầu Crimea.','Đồ họa chiến dịch đánh sập cầu Crimea')+p(102,103,104)+gallery(5,range(107,115),'Cuộc chiến tầm xa qua ảnh'),'bg-5'))
+ p(97)+graphic('vitri','Vị trí cầu Crimea.','Đồ họa vị trí cầu Crimea','map')+p(98,99)+graphic('chiendich','Chiến dịch đánh sập cầu Crimea.','Đồ họa chiến dịch đánh sập cầu Crimea')+p(102,103,104)+gallery(5,range(107,115),'Cuộc chiến tầm xa qua ảnh'),'bg-5'))
 end=f'''<section class="end" aria-labelledby="hend"><h3 id="hend" class="sr">Câu hỏi của phi thuyền</h3><p>{t(129)}</p>
 <div class="field" aria-hidden="true"><i class="far"></i><div class="strip"><i></i></div></div></section>'''
 c.append(chapter(6,'thuong-dinh',115,
@@ -93,14 +93,14 @@ def page(css,js): return f'''<!DOCTYPE html>
 <dialog id="box" tabindex="-1" aria-label="Xem ảnh chi tiết"><div class="pic"><img alt=""></div><p class="note"></p>
 <div class="ctl"><button type="button" data-x aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="num" aria-live="polite"></span><button type="button" data-i aria-label="Ẩn hoặc hiện chú thích" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1.5"/></svg></button><button type="button" data-p aria-label="Ảnh trước"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button type="button" data-n aria-label="Ảnh sau"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></div></dialog>
 {js}</body></html>'''
-V=['vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/lenis.min.js','vendor/three.min.js']; J=['src/ship-img.js','src/ship-model.js','src/ship.js','src/app.js']
-open('index.html','w').write(page('<link rel="stylesheet" href="src/fonts.css"><link rel="stylesheet" href="src/style.css">',''.join(f'<script src="{s}"></script>' for s in V+J)))
+V=['assets/vendor/gsap.min.js','assets/vendor/ScrollTrigger.min.js','assets/vendor/lenis.min.js','assets/vendor/three.min.js']; J=['assets/src/ship-img.js','assets/src/ship-model.js','assets/src/ship.js','assets/src/app.js']
+open('index.html','w').write(page('<link rel="stylesheet" href="assets/src/fonts.css"><link rel="stylesheet" href="assets/src/style.css">',''.join(f'<script src="{s}"></script>' for s in V+J)))
 def uri(f,mt): return f'data:{mt};base64,'+base64.b64encode(open(f,'rb').read()).decode()
-fc=re.sub(r'\.\./fonts-meri/[\w-]+\.woff2',lambda m:uri(m[0][3:],'font/woff2'),open('src/fonts.css').read())
-one=page(f'<style>{fc}\n{open("src/style.css").read()}</style>',''.join('<script>'+open(s).read().replace('</script','<\\/script')+'</script>' for s in V+J))
-one=re.sub(r'src="(img/[\w-]+\.jpg)"',lambda m:f'src="{uri(m[1],"image/jpeg")}"' if os.path.exists(m[1]) else m[0],one)
-one=re.sub(r'<iframe src="(graphics/\w+\.html)"',lambda m:'<iframe data-doc="'+base64.b64encode(open(m[1],'rb').read()).decode()+'"',one)
-os.makedirs('dist',exist_ok=True); open('dist/6-su-kien-2026.html','w').write(one)
-need=re.findall(r'src="(img/[\w-]+\.jpg)"',open('index.html').read())
+fc=re.sub(r'\.\./fonts-meri/[\w-]+\.woff2',lambda m:uri('assets/'+m[0][3:],'font/woff2'),open('assets/src/fonts.css').read())
+one=page(f'<style>{fc}\n{open("assets/src/style.css").read()}</style>',''.join('<script>'+open(s).read().replace('</script','<\\/script')+'</script>' for s in V+J))
+one=re.sub(r'src="(assets/img/[\w-]+\.jpg)"',lambda m:f'src="{uri(m[1],"image/jpeg")}"' if os.path.exists(m[1]) else m[0],one)
+one=re.sub(r'<iframe src="(assets/graphics/\w+\.html)"',lambda m:'<iframe data-doc="'+base64.b64encode(open(m[1],'rb').read()).decode()+'"',one)
+os.makedirs('assets/dist',exist_ok=True); open('assets/dist/6-su-kien-2026.html','w').write(one)
+need=re.findall(r'src="(assets/img/[\w-]+\.jpg)"',open('index.html').read())
 miss=[f for f in need if not os.path.exists(f)]
 print(f'dist {len(one)/1e6:.1f} MB; ảnh có {len(need)-len(miss)}/{len(need)}; thiếu: {" ".join(miss)}')

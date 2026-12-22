@@ -85,10 +85,17 @@
   $('#go').onclick = () => { Ship.set({ boost: 1 }); goTo(1); setTimeout(() => Ship.set({ boost: 0 }), 1500); };
 
   /* Gallery */
-  $$('.gal').forEach(g => { const ul = $('ul', g), li = $$('li', g), n = $('.count', g), [a, b] = $$('header button', g); let i = 0;
-    const show = () => { const end = ul.scrollLeft + ul.clientWidth >= ul.scrollWidth - 4; i = 0; li.forEach((e, k) => { if (e.offsetLeft - li[0].offsetLeft <= ul.scrollLeft + ul.clientWidth * .3) i = k; }); if (end && ul.scrollLeft > 0) i = li.length - 1; n.textContent = `${i + 1}/${li.length}`; a.disabled = ul.scrollLeft < 4; b.disabled = end; };
-    const move = d => { const max = ul.scrollWidth - ul.clientWidth, off = k => Math.min(max, li[k].offsetLeft - li[0].offsetLeft); let k = clamp(0, li.length - 1, i + d); if (d < 0) while (k > 0 && off(k) >= ul.scrollLeft - 2) k--; ul.scrollTo({ left: off(k), behavior: calm ? 'auto' : 'smooth' }); };
-    a.onclick = () => move(-1); b.onclick = () => move(1); ul.addEventListener('scroll', show, { passive: true }); ul.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); move(d); } }); new ResizeObserver(show).observe(ul); show(); });
+  $$('.gal').forEach(g => {
+    const ul = $('ul', g), li = $$('li', g), n = $('.count', g), [a, b] = $$('header button', g), at = k => li[k].offsetLeft - li[0].offsetLeft; let i = 0;
+    const per = () => Math.max(1, Math.round(ul.clientWidth / li[0].offsetWidth)); // số ảnh hiện cùng lúc: 2 trên máy tính, 1 trên điện thoại
+    const show = () => {
+      const p = per(), last = li.length - p; i = 0; li.forEach((e, k) => { if (at(k) <= ul.scrollLeft + e.offsetWidth * .5) i = k; }); i = Math.min(i, last);
+      n.textContent = `${p > 1 ? `${i + 1}-${i + p}` : i + 1}/${li.length}`; a.disabled = i === 0; b.disabled = i >= last;
+    };
+    const move = d => ul.scrollTo({ left: at(clamp(0, li.length - per(), i + d * per())), behavior: calm ? 'auto' : 'smooth' });
+    a.onclick = () => move(-1); b.onclick = () => move(1); ul.addEventListener('scroll', show, { passive: true });
+    ul.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); move(d); } }); new ResizeObserver(show).observe(ul); show();
+  });
 
   /* Xem ảnh chi tiết toàn màn hình: đi qua mọi ảnh trong bài bằng nút, phím mũi tên, con lăn hoặc vuốt */
   const box = $('#box'), pics = $$('.fig img'), bi = $('img', box), LG = /^#lg=lightgallery&slide=(\d+)$/; let at = 0, back = '', lock = 0;

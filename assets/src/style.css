@@ -47,13 +47,13 @@ h3{font:700 clamp(21px,1.75vw,27px)/1.35 var(--serif)}
 .player button{position:absolute;inset:0;background:none;border:0;display:grid;place-content:center;justify-items:center;gap:12px}.player button:hover svg{color:var(--acc)}
 .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{font-style:italic}
-.clip{container-type:inline-size}.graphic.clip iframe{aspect-ratio:auto;height:min(100svh - var(--tl) - 90px,100cqw*16/9 + 52px)}
+.graphic.map iframe{aspect-ratio:1573/944}.clip{container-type:inline-size}.graphic.clip iframe{aspect-ratio:auto;height:min(100svh - var(--tl) - 90px,100cqw*16/9 + 52px)}
 
 .gal header,.power header{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}.gal h3,.power h3{flex:1 1 200px}
 .count{font-variant-numeric:tabular-nums;font-size:15px}
 .gal button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center}.gal button svg{width:20px}.gal button[data-dir="-1"] svg{transform:scaleX(-1)}.gal button:disabled{opacity:.35;cursor:default}
 .gal ul{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start}
-.gal li{flex:none;width:100%;scroll-snap-align:start}.gal li img{width:auto;max-width:100%;max-height:78vh}.gal li .wait{width:100%}
+.gal li{flex:none;width:calc((100% - 20px)/2);scroll-snap-align:start}.gal li .wait{width:100%}
 
 .poll{background:var(--acc);color:var(--bg);padding:clamp(22px,3vw,40px)}
 .ch[data-n="3"] .poll{color:#fff}
@@ -124,5 +124,6 @@ figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{f
  .hero{padding-top:34svh}.bg::after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,var(--bg))}
  #tl{grid-template-columns:repeat(6,1fr)}#tl .home{display:none}#tl a{padding:14px 2px 0 8px}#tl b{font-size:14px}#tl span{font-size:12px}
 }
+@media(max-width:640px){.gal li{width:100%}}
 @media(max-width:560px){.gal h3{flex-basis:100%}.count{flex:1}#tl span{display:none}#tl a{padding-top:19px}.seg{width:100%}.seg button{flex:1;padding:0 8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
