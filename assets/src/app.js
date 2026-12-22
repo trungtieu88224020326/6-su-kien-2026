@@ -14,8 +14,9 @@
   /* Trạng thái chung: ch = số chương dạng thập phân, read = phần đã đọc của chương */
   function mark(i, read, hero, ch) {
     const cols = [.6, 1, 1, 1, 1, 1, 1], narrow = innerWidth < 1024; if (narrow) cols[0] = 0;
-    const sum = cols.reduce((a, b) => a + b), at = cols.slice(0, i).reduce((a, b) => a + b, 0);
-    fill.style.transform = `scaleX(${(at + cols[i] * read) / sum})`;
+    // vạch màu chạy từ tâm dấu tròn của mốc này tới tâm dấu tròn của mốc sau
+    const sum = cols.reduce((a, b) => a + b), dot = k => k < 1 ? 0 : k > 6 ? sum : cols.slice(0, k).reduce((a, b) => a + b, 0) + cols[k] / 2;
+    fill.style.transform = `scaleX(${(dot(i) + (dot(i + 1) - dot(i)) * read) / sum})`;
     Ship.set({ hero, ch, acc: parts[i].acc, wide: !narrow });
     if (i !== now) { now = i; tl.style.setProperty('--now', i === 3 ? '#b9dbe4' : parts[i].acc); links.forEach((a, k) => { a.classList.toggle('on', k === i); a.classList.toggle('past', k < i); k === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); }); }
   }
