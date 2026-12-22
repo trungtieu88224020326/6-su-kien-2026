@@ -33,7 +33,7 @@ const Ship = (() => {
   size(); addEventListener('resize', size);
   const mouse = { x: 0, y: 0 }; addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { mouse.x = e.clientX / W * 2 - 1; mouse.y = 1 - e.clientY / H * 2; } });
   // Tư thế ở trang mở mỗi chương: x, y (tỉ lệ màn hình), cỡ, hướng mũi, độ thấy mặt trên, nghiêng cánh
-  const pose = [[.24, .17, 1.12, .5, .5, 0], [.39, .3, .66, -.3, .4, -.08], [.29, .1, .8, -.42, .34, .12], [.27, .2, .8, .3, .85, -.15], [.38, .37, .66, -.35, .4, .1], [.28, .2, .8, -.3, .6, -.2], [.23, .27, .68, .4, .45, .1]];
+  const pose = [[.24, .17, 1.4, -.62, .5, 0], [.37, .31, .8, -.5, .42, -.08], [.28, .12, 1, -.6, .42, .1], [.27, .2, 1, -.7, .55, -.12], [.36, .36, .78, -.45, .42, .1], [.27, .2, 1, -.62, .5, -.15], [.27, .27, .85, -.55, .45, .1]];
   const c = { x: .9, y: .1, s: .3, ry: 0, rx: 0, rz: 0, mx: 0, my: 0, v: 0, b: 0, face: 0 }, tint = new THREE.Color(), dir = new THREE.Vector3(), pt = new THREE.Vector3();
   let last = 0, run = 0;
   const frame = now => {

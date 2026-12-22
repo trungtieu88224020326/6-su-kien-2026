@@ -93,9 +93,24 @@
     const move = d => { const max = ul.scrollWidth - ul.clientWidth, off = k => Math.min(max, li[k].offsetLeft - li[0].offsetLeft); let k = clamp(0, li.length - 1, i + d); if (d < 0) while (k > 0 && off(k) >= ul.scrollLeft - 2) k--; ul.scrollTo({ left: off(k), behavior: calm ? 'auto' : 'smooth' }); };
     a.onclick = () => move(-1); b.onclick = () => move(1); ul.addEventListener('scroll', show, { passive: true }); ul.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); move(d); } }); new ResizeObserver(show).observe(ul); show(); });
 
-  /* Phóng to ảnh, giữ tỷ lệ gốc */
-  const box = $('#box'); document.addEventListener('click', e => { const i = e.target.closest('.fig img'); if (!i) return; $('img', box).src = i.src; $('img', box).alt = i.alt; $('p', box).textContent = i.closest('figure').querySelector('figcaption')?.textContent || ''; box.showModal(); lenis?.stop(); });
-  box.addEventListener('close', () => lenis?.start()); box.addEventListener('click', e => { if (e.target.tagName !== 'IMG') box.close(); });
+  /* Xem ảnh chi tiết toàn màn hình: đi qua mọi ảnh trong bài bằng nút, phím mũi tên, con lăn hoặc vuốt */
+  const box = $('#box'), pics = $$('.fig img'), bi = $('img', box), LG = /^#lg=lightgallery&slide=(\d+)$/; let at = 0, back = '', lock = 0;
+  const setHash = h => { try { history.replaceState(null, '', h || location.pathname + location.search); } catch (e) {} };
+  const view = (k, dir = 0) => {
+    at = k; const im = pics[k], c = im.closest('figure').querySelector('figcaption'); bi.src = im.currentSrc || im.src; bi.alt = im.alt; $('.note', box).innerHTML = c ? c.innerHTML : '';
+    $('.num', box).innerHTML = `<b>${k + 1}</b> / ${pics.length}`; $('[data-p]', box).disabled = !k; $('[data-n]', box).disabled = k === pics.length - 1; setHash('#lg=lightgallery&slide=' + k);
+    if (dir && !calm) bi.animate([{ transform: `translateY(${dir * 40}vh)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  };
+  const step = d => { if (pics[at + d]) view(at + d, d); };
+  const openBox = k => { back = LG.test(location.hash) ? '' : location.hash; view(k); box.showModal(); box.focus(); lenis?.stop(); };
+  document.addEventListener('click', e => { const k = pics.indexOf(e.target); if (k >= 0) openBox(k); });
+  box.addEventListener('close', () => { lenis?.start(); setHash(back); });
+  box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) { if (!e.target.closest('img,.note,.ctl')) box.close(); return; } if ('x' in b.dataset) box.close(); else if ('i' in b.dataset) b.setAttribute('aria-pressed', !box.classList.toggle('plain')); else step('n' in b.dataset ? 1 : -1); });
+  box.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); step(d); } });
+  box.addEventListener('wheel', e => { if (e.ctrlKey) return; e.preventDefault(); const t = performance.now(); if (Math.abs(e.deltaY) > 8 && t > lock) { lock = t + 550; step(Math.sign(e.deltaY)); } }, { passive: false });
+  let tx = NaN, ty = 0; box.addEventListener('touchstart', e => { const t = e.touches; [tx, ty] = t.length === 1 && !e.target.closest('.note') ? [t[0].clientX, t[0].clientY] : [NaN, 0]; }, { passive: true });
+  box.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty, d = Math.abs(dx) > Math.abs(dy) ? dx : dy; if ((visualViewport?.scale ?? 1) < 1.05 && Math.abs(dx) >= 0 && Math.abs(d) > 50) step(d < 0 ? 1 : -1); });
+  { const m = location.hash.match(LG); if (m && pics[m[1]]) openBox(+m[1]); }
 
   /* Bình chọn: lưu tại trình duyệt, phát sự kiện "poll:vote" để nối hệ thống bình chọn thật */
   $$('.poll').forEach(f => { const k = f.dataset.poll, out = $('.said', f), say = v => { const o = f.querySelector(`input[value="${v}"]`); if (!o) return; o.checked = true; out.textContent = 'Đã ghi nhận lựa chọn của bạn. Bạn có thể chọn lại.'; }; const v = store.get('poll:' + k); if (v) say(v); f.addEventListener('change', e => { store.set('poll:' + k, e.target.value); say(e.target.value); f.dispatchEvent(new CustomEvent('poll:vote', { bubbles: true, detail: { poll: k, option: +e.target.value } })); }); });

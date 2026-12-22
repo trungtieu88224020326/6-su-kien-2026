@@ -79,7 +79,7 @@ end=f'''<section class="end wide" aria-labelledby="hend"><h3 id="hend" class="sr
 <form id="cmt"><label for="cname">Tên của bạn</label><input id="cname" name="name" maxlength="60" autocomplete="nickname"><label for="ctext">Bình luận</label><textarea id="ctext" name="text" rows="4" maxlength="1000" required data-lenis-prevent></textarea>
 <div class="row"><button type="submit" class="go">Gửi bình luận</button><small>Bản mô phỏng: bình luận chỉ lưu trên trình duyệt này.</small></div></form><ol id="clist" data-lenis-prevent></ol></section>
 <nav class="rel wide" aria-labelledby="hrel"><h3 id="hrel">Bài viết liên quan</h3><a href="{P[131]}" target="_blank" rel="noopener">Phía sau những hình ảnh ấn tượng năm 2026</a><a href="{P[132]}" target="_blank" rel="noopener">Nhà tiên tri Nostradamus dự đoán thế giới năm 2027</a></nav>
-<p class="by wide">{t(133)}</p><p class="src wide">Hình nền mở đầu do AI tạo.</p>'''
+<p class="by wide">{t(133)}</p>'''
 c.append(chapter(6,'thuong-dinh',115,
  fig('e6-1',P[117],'Ảnh 1/2','wide')+p(119,120,121)+fig('e6-2',P[123],'Ảnh 2/2','wide')+p(125,126)+p(127,cls='quote')+end,'bg-6'))
 marks=[('venezuela','03/01','Venezuela'),('iran','28/02','Iran'),('nepal','26/08','Nepal'),('bau-cu-my','03/11','Bầu cử Mỹ'),('cau-crimea','17/11','Cầu Crimea'),('thuong-dinh','19/11','Thượng đỉnh 3 bên')]
@@ -93,7 +93,8 @@ def page(css,js): return f'''<!DOCTYPE html>
 <canvas id="gl" aria-hidden="true"></canvas>
 <main id="scroller"><div id="stage"><div id="track">{''.join(c)}</div></div></main>
 <div id="bar" aria-hidden="true"><span></span></div>{nav}<div id="count" aria-live="assertive"></div>
-<dialog id="box"><button type="button" aria-label="Đóng">×</button><img alt=""><p></p></dialog>
+<dialog id="box" tabindex="-1" aria-label="Xem ảnh chi tiết"><div class="pic"><img alt=""></div><p class="note"></p>
+<div class="ctl"><button type="button" data-x aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="num" aria-live="polite"></span><button type="button" data-i aria-label="Ẩn hoặc hiện chú thích" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1.5"/></svg></button><button type="button" data-p aria-label="Ảnh trước"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button type="button" data-n aria-label="Ảnh sau"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></div></dialog>
 {js}</body></html>'''
 V=['vendor/gsap.min.js','vendor/ScrollTrigger.min.js','vendor/lenis.min.js','vendor/three.min.js']; J=['src/ship-img.js','src/ship-model.js','src/ship.js','src/app.js']
 open('index.html','w').write(page('<link rel="stylesheet" href="src/fonts.css"><link rel="stylesheet" href="src/style.css">',''.join(f'<script src="{s}"></script>' for s in V+J)))

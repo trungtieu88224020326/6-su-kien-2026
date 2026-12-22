@@ -1,5 +1,5 @@
 // Mô hình 3D tàu con thoi, dựng hoàn toàn bằng mã theo ảnh mẫu: thân trắng, bụng và mũi đen, mép cánh xám,
-// cánh đuôi đứng, ba động cơ chính, hai cụm động cơ phụ, logo VnExpress và cờ Việt Nam ở hai bên thân.
+// cánh đuôi đứng, ba động cơ chính, hai cụm động cơ phụ, cụm phụt điều hướng ở mũi.
 // Trục: mũi +X, trên +Y, cánh phải +Z. Trả về { group, jets } với jets là vị trí các ống phụt.
 function buildShip() {
   const T = THREE, G = new T.Group(), PI = Math.PI, clamp = T.MathUtils.clamp, lerp = T.MathUtils.lerp;
@@ -40,31 +40,28 @@ function buildShip() {
     x.fillStyle = '#25282d'; for (let i = 0; i < 9; i++) { const X = -.95 + i * .27; path([[X, .1], [X + .065, .1], [X + .065, .145], [X, .145]]); if (i % 2) path([[X - .1, -.03], [X - .03, -.03], [X - .03, -.008], [X - .1, -.008]]); }
     // bụng đen, dải đen ở sườn trước và mũi
     x.fillStyle = BLACK; for (const o of [[HH, V(-.62)], [0, V(PI + .62)]]) x.fillRect(0, Math.min(...o), HW, Math.abs(o[1] - o[0]));
-    path([[1.25, -.42], [1.25, -.385], [1.75, -.26], [2.15, -.17], [2.3, -.12], [2.6, -.1], [2.72, .06], [2.8, .16], [3.268, .1], [3.268, -.3], [2.6, -.42]]);
+    path([[.9, -.42], [.9, -.4], [1.3, -.37], [1.3, -.34], [1.55, -.34], [1.55, -.29], [1.76, -.29], [1.76, -.22], [1.88, -.22], [1.88, -.05], [1.93, -.05], [1.93, .02], [2.17, .02], [2.17, -.05], [2.24, -.05], [2.24, -.12], [2.5, -.12], [2.62, -.1], [2.7, .02], [2.76, .16], [3.268, .1], [3.268, -.3], [2.6, -.42]]);
     { const a = U(2.76), g = U(3.13); x.fillStyle = BLACK; x.fillRect(a, 0, HW - a, HH); x.fillStyle = '#868e96'; x.fillRect(g, 0, HW - g, HH); x.fillStyle = '#4a5058'; x.fillRect(g - 5, 0, 7, HH); }
     path([[-2.06, -.42], [-2.06, -.14], [-1.86, -.2], [-1.62, -.33], [-1.5, -.42]]);
     // lưới gạch trên vùng đen
     x.strokeStyle = 'rgba(150,160,172,.13)'; x.lineWidth = 1; for (let a = U(1.3); a < U(3.12); a += 18) { x.beginPath(); x.moveTo(a, 0); x.lineTo(a, HH); x.stroke(); } 
     // cửa tròn bên sườn (viền đen, nền trắng) và cụm phụt điều hướng ở mũi
     const dot = (X, Y, r, c) => { x.fillStyle = c; path(Array.from({ length: 14 }, (_, i) => [X + r * Math.cos(i / 7 * PI), Y + r * Math.sin(i / 7 * PI)])); };
-    dot(2.05, -.12, .115, BLACK); dot(2.05, -.12, .09, WHITE); dot(2.05, -.12, .04, '#14161a'); 
-    for (let i = 0; i < 3; i++) { dot(2.66 + i * .062, -.06 - i * .012, .03, '#5d646d'); dot(2.66 + i * .062, -.06 - i * .012, .022, '#08090b'); }
-    dot(2.46, .02, .026, '#8b939c'); dot(2.46, .02, .017, '#cfd4d8');
+    x.fillStyle = WHITE; path([[1.95, -.16], [1.95, -.05], [2, -.05], [2, -.015], [2.11, -.015], [2.11, -.05], [2.16, -.05], [2.16, -.16], [2.11, -.16], [2.11, -.195], [2, -.195], [2, -.16]]);
+    dot(2.055, -.105, .047, '#0e1013'); dot(2.055, -.105, .022, '#3b4149'); x.fillStyle = '#b9a75a'; path([[2.09, -.06], [2.13, -.03], [2.14, -.045], [2.1, -.075]]); path([[1.72, -.13], [1.76, -.13], [1.76, -.09], [1.72, -.09]]); x.fillStyle = '#25282d'; path([[1.8, -.15], [1.835, -.15], [1.835, -.07], [1.8, -.07]]);
+    for (const [X, Y] of [[2.7, -.05], [2.775, -.06], [2.7, -.13], [2.775, -.14]]) { dot(X, Y, .034, '#4b525b'); dot(X, Y, .026, '#050607'); }
+    // ống phụt trên mũi: hai hàng bầu dục đối xứng qua sống mũi
+    const oval = (X, a, rx, ra, c) => { x.fillStyle = c; x.beginPath(); x.ellipse(U(X), V(a), rx / xL * HW, ra / (2 * PI) * HH, 0, 0, 2 * PI); x.fill(); };
+    x.fillStyle = BLACK; x.fillRect(U(2.6), V(PI / 2 + .5), .085 / xL * HW, 1 / (2 * PI) * HH);
+    for (const k of [-1, 0, 1]) { oval(2.642, PI / 2 + k * .3, .026, .1, '#4b525b'); oval(2.642, PI / 2 + k * .3, .019, .075, '#050607'); oval(2.87, PI / 2 + k * .42, .05, .15, '#4b525b'); oval(2.87, PI / 2 + k * .42, .04, .12, '#050607'); }
+    dot(2.46, .04, .03, '#8b939c'); dot(2.46, .04, .02, '#cfd4d8'); dot(2.52, -.03, .026, '#8b939c'); dot(2.52, -.03, .017, '#d9dcdf');
+    // vết sờn trên gạch đen
+    for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(190,198,206,${R(.03, .13)})`; x.fillRect(U(R(2.3, 3.1)), R(0, 1) > .5 ? R(V(-.05), HH) : R(0, V(PI + .05)), R(3, 22), R(1, 4)); }
     // cửa kính khoang lái: ba tấm mỗi bên và hai cửa nhỏ trên nóc
-    const pane = pts => { for (const s of [1, -1]) for (const [c, k] of [['#202329', 1.2], ['#3a4552', 1]]) { const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length; x.fillStyle = c; x.beginPath(); pts.forEach(([p, a], i) => { const X = cx + (p - cx) * k, A = cy + (a - cy) * k, q = s > 0 ? A : PI - A; x[i ? 'lineTo' : 'moveTo'](U(X), V(q)); }); x.fill(); } };
+    const pane = pts => { for (const s of [1, -1]) for (const [c, k] of [['#17191d', 1.2], ['#46525f', .92]]) { const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length; x.fillStyle = c; x.beginPath(); pts.forEach(([p, a], i) => { const X = cx + (p - cx) * k, A = cy + (a - cy) * k, q = s > 0 ? A : PI - A; x[i ? 'lineTo' : 'moveTo'](U(X), V(q)); }); x.fill(); } };
     pane([[2.17, 1.52], [2.37, 1.51], [2.34, 1.12], [2.155, 1.2]]); pane([[2.145, 1.12], [2.325, 1.02], [2.25, .66], [2.1, .8]]); pane([[2.075, .73], [2.22, .57], [2.12, .36], [1.98, .5]]); pane([[1.8, 1.48], [1.9, 1.48], [1.9, 1.24], [1.8, 1.24]]);
   });
   add(hull, std('#fff', .03, .52, { map })); { const s = new T.Shape(); for (let i = 0; i < 48; i++) { const p = skin(x0, i / 24 * PI); s[i ? 'lineTo' : 'moveTo'](-p[2], p[1]); } const c = add(new T.ShapeGeometry(s), std('#2a2d32', .2, .6)); c.rotation.y = -PI / 2; c.position.x = x0; }
-
-  /* Logo và cờ, uốn theo sườn thân; vẽ riêng cho từng bên để chữ không bị ngược */
-  const decal = tex(1024, 160, x => {
-    x.textBaseline = 'middle'; x.font = '700 104px Arial,Helvetica,sans-serif'; x.fillStyle = '#737a83'; x.fillText('VN', 8, 84); const a = 8 + x.measureText('VN').width + 8; x.fillStyle = '#a3205a'; x.fillRect(a, 14, 118, 132);
-    x.fillStyle = '#fff'; x.fillRect(a + 28, 36, 62, 15); x.fillRect(a + 28, 72, 62, 15); x.fillRect(a + 28, 108, 62, 15); x.fillRect(a + 28, 36, 17, 87);
-    x.fillStyle = '#737a83'; x.fillText('XPRESS', a + 126, 84, 480); x.fillStyle = '#da251d'; x.fillRect(812, 14, 198, 132); x.fillStyle = '#ffde00'; x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 16.5 : 42, q = i * PI / 5 - PI / 2; x.lineTo(911 + r * Math.cos(q), 82 + r * Math.sin(q)); } x.fill();
-  });
-  for (const s of [1, -1]) { const p = [], u = [], d = [], n = 40, m = 6, L = 1.62, h = L * 160 / 1024; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const X = -1.42 + L * i / n, q = skin(X, angOf(X, -.2 + h * j / m), .005); p.push(q[0], q[1], q[2] * s); u.push(s > 0 ? i / n : 1 - i / n, j / m); if (i && j) { const k = i * (m + 1) + j, l = k - m - 1; d.push(l - 1, k - 1, l, l, k - 1, k); } }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setIndex(d); g.computeVertexNormals(); if (s < 0) { const N = g.attributes.normal; for (let i = 0; i < N.count; i++) N.setZ(i, -Math.abs(N.getZ(i))); }
-    add(g, std('#fff', .03, .5, { map: decal, transparent: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 })).castShadow = false; }
 
   /* Mặt cánh: nối các biên dạng [sải, mép trước, mép sau, dày]; put đổi (x, độ dày, sải) sang tọa độ thật */
   const foil = (st, put, up, down, bx) => { const NC = 26, NS = 44; for (const face of [1, -1]) { const p = [], u = [], d = [], [xa, xb, sa, sb] = bx;
@@ -95,7 +92,7 @@ function buildShip() {
     // cụm động cơ phụ hai bên gốc đuôi
     const pod = new T.SphereGeometry(1, 40, 28), P = pod.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), k = x < 0 ? .78 + .22 * Math.sqrt(1 - x * x) : 1, y = P.getY(i), z = P.getZ(i), q = Math.hypot(y, z) || 1, r = x < 0 ? Math.min(1, Math.sqrt(1 - Math.min(1, x * x) ** 4)) * lerp(1, .86, -x) : q; P.setXYZ(i, x, y / q * r, z / q * r); } pod.computeVertexNormals();
     const o = add(pod, white); o.scale.set(.66, .235, .225); o.position.set(-1.6, .4, s * .3); o.rotation.z = -.05;
-    const b = add(new T.TorusGeometry(.232, .014, 8, 40), black); b.rotation.y = PI / 2; b.position.set(-1.56, .4, s * .3);
+    const b = add(new T.TorusGeometry(.222, .017, 8, 40), black); b.rotation.y = PI / 2; b.position.set(-1.4, .4, s * .3);
     const e = add(new T.CylinderGeometry(.075, .085, .2, 28), white); e.rotation.z = PI / 2; e.position.set(-2.2, .3, s * .42); for (let i = 0; i < 3; i++) { const q = add(new T.CylinderGeometry(.018, .018, .012, 14), black); q.rotation.x = PI / 2; q.position.set(-2.14 - i * .055, .3, s * .502); }
     nozzle(-2.2, .46, s * .3, .085, .2, -.1); jets.pop();
     // cụm nối ở sườn đuôi
