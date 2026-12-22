@@ -9,3 +9,4 @@ Dựng lại sau khi sửa assets/src/build.py: python3 assets/src/build.py (t�
 Video đồ họa Venezuela: assets/graphics/maduro.html (tự chạy, có nhạc nền, dài 38 giây).
 Địa chỉ từng phần: /#venezuela, /#iran, /#nepal, /#bau-cu-my, /#cau-crimea, /#thuong-dinh (tự đổi khi cuộn; sửa tên ở biến marks và chapter() trong assets/src/build.py).
 Header VnExpress: assets/src/header.html (menu, ô tìm kiếm, logo). Logo: assets/img/logo-vnexpress.svg.
+Bình luận: dán mã vào giữa hai dòng COMMENTS BOX trong assets/src/header.html (hoặc index.html), khung trượt có id="box_comment".

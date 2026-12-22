@@ -105,7 +105,7 @@ def page(css,js): return f'''<!DOCTYPE html>
 V=['assets/vendor/gsap.min.js','assets/vendor/ScrollTrigger.min.js','assets/vendor/lenis.min.js','assets/vendor/three.min.js']; J=['assets/src/ship-img.js','assets/src/ship-model.js','assets/src/ship.js','assets/src/app.js']
 open('index.html','w').write(page('<link rel="stylesheet" href="assets/src/fonts.css"><link rel="stylesheet" href="assets/src/style.css">',''.join(f'<script src="{s}"></script>' for s in V+J)))
 def uri(f,mt): return f'data:{mt};base64,'+base64.b64encode(open(f,'rb').read()).decode()
-fc=re.sub(r'\.\./fonts-meri/[\w-]+\.woff2',lambda m:uri('assets/'+m[0][3:],'font/woff2'),open('assets/src/fonts.css').read())
+fc=re.sub(r'\.\./fonts-meri/[\w-]+\.woff2?',lambda m:uri('assets/'+m[0][3:],'font/'+m[0].rsplit('.',1)[1]),open('assets/src/fonts.css').read())
 one=page(f'<style>{fc}\n{open("assets/src/style.css").read()}</style>',''.join('<script>'+open(s).read().replace('</script','<\\/script')+'</script>' for s in V+J))
 one=re.sub(r'src="(assets/img/[\w-]+\.jpg)"',lambda m:f'src="{uri(m[1],"image/jpeg")}"' if os.path.exists(m[1]) else m[0],one)
 one=one.replace('assets/img/logo-vnexpress.svg',uri('assets/img/logo-vnexpress.svg','image/svg+xml'))
