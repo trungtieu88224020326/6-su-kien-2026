@@ -54,6 +54,7 @@ figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{f
 .count{font-variant-numeric:tabular-nums;font-size:15px}
 .gal button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center}.gal button svg{width:20px}.gal button[data-dir="-1"] svg{transform:scaleX(-1)}.gal button:disabled{opacity:.35;cursor:default}
 .xl{margin-inline:calc((100% - min(1100px,100vw - 2*var(--gut)))/2)}
+.row{display:flex;gap:20px;align-items:flex-start}.row>div{flex:var(--w,1) 1 0}
 .gal ul{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start}
 .gal li{flex:none;width:calc((100% - 20px)*var(--w,.5))}.gal li:nth-child(odd){scroll-snap-align:start}.gal li .wait{width:100%}
 
@@ -145,9 +146,11 @@ figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{f
  .hero{padding-top:34svh}.bg::after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,var(--bg))}
  #tl{grid-template-columns:repeat(6,1fr)}#tl .home{display:none}#tl a{padding:10px 2px 0}#tl b{font-size:14px}#tl span{font-size:12px}
 }
-@media(max-width:640px){.gal li{width:100%;scroll-snap-align:start}}
+@media(max-width:640px){.row{flex-direction:column;gap:28px}.row>div{flex:none;width:100%}.gal li{width:100%;scroll-snap-align:start}}
 @media(max-width:560px){:root{--tl:60px}.gal h3{flex-basis:100%}.count{flex:1}#tl a{padding:8px 1px 0}#tl b{font-size:13px}#tl span{font-size:clamp(10px,2.75vw,12px);letter-spacing:-.01em;line-height:1.2;white-space:normal}.seg{width:100%}.seg button{flex:1;padding:0 8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* 19/11: chừa thanh đầu trang để thấy trọn đầu ba lãnh đạo; màn hình dọc thu ảnh cho đủ ba gương mặt */
-.ch[data-n="6"] .bg>img{top:var(--top);height:calc(100% - var(--top));object-position:50% 0}
-@media(max-width:1023px) and (orientation:portrait){.ch[data-n="6"] .bg>img{height:88vw;object-position:61% 0;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}}
+.ch[data-n="6"] .bg>img{top:var(--top);height:calc(100% - var(--top));object-position:50% 0;-webkit-mask:linear-gradient(transparent,#000 36px);mask:linear-gradient(transparent,#000 36px)}
+@media(max-width:1023px) and (orientation:portrait){.ch[data-n="6"] .bg>img{height:88vw;object-position:61% 0;-webkit-mask:linear-gradient(transparent,#000 24px,#000 62%,transparent);mask:linear-gradient(transparent,#000 24px,#000 62%,transparent)}}
+/* tác giả, ghi chú cuối bài */
+.credit{display:grid;gap:6px;justify-items:end;text-align:right;margin-top:32px;padding-inline:max(var(--gut),(100% - var(--col))/2);font-size:16px;line-height:1.6}.credit b{font-size:18px}.credit b::before{content:"Tác giả: ";font-weight:400}.credit span{font-style:italic;color:var(--soft)}

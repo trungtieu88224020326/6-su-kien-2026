@@ -13,6 +13,7 @@ def quote(i,name):
             f'<figcaption>{m[2].replace(name,f"<b>{name}</b>",1)}</figcaption></figure>')
 def strip(i): return re.sub(r'^Ảnh \d+:\s*','',P[i])
 def cap(s):
+    if not s: return ''
     m=re.search(r'\s*(Ảnh|Video|Đồ họa):\s*([\w /]+)\.?$',s)
     if not m: return f'<figcaption>{E(s,quote=False)}</figcaption>'
     return f'<figcaption>{E(s[:m.start()],quote=False)} {m[1]}: <cite>{m[2]}</cite></figcaption>'
@@ -46,6 +47,9 @@ def gallery(ev,ids,title):
     li=''.join(f'<li style="--w:{share(k):.5f}"><figure class="fig">{img(f"e{ev}-{k+1}",strip(i),f"Ảnh {k+1}/{n}")}{cap(strip(i))}</figure></li>' for k,i in enumerate(ids))
     return (f'<section class="gal wide xl" aria-label="{title}"><header><h3>{title}</h3><span class="count" aria-live="polite">1-2/{n}</span>'
             f'<button type="button" data-dir="-1" aria-label="Ảnh trước">{ARW}</button><button type="button" data-dir="1" aria-label="Ảnh sau">{ARW}</button></header><ul tabindex="0">{li}</ul></section>')
+def pair(*a):
+    # hai ảnh xếp ngang rộng 1100px, cao bằng nhau theo tỷ lệ gốc
+    return '<div class="row wide xl">'+''.join(f'<div style="--w:{ratio(n):.5f}">{fig(n,s,f"Ảnh {k}/{len(a)}")}</div>' for k,(n,s) in enumerate(a,1))+'</div>'
 ARW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>'
 def graphic(name,s,title,cls=''): return f'<figure class="fig wide graphic {cls}"><iframe src="assets/graphics/{name}.html" title="{title}" scrolling="no" loading="lazy"></iframe>{cap(s)}</figure>'
 def clip(name,s): return f'<figure class="fig wide graphic clip"><iframe src="assets/graphics/{name}.html" title="Video: {s}" scrolling="no" loading="lazy" allow="autoplay" sandbox="allow-scripts"></iframe>{cap(s)}</figure>'
@@ -77,18 +81,19 @@ c.append(chapter(1,'venezuela',7,
  p(12,13)+split(p(14),fig('e1-4',VE[3],'Ảnh 4/4'))+p(16),'bg-1'))
 c.append(chapter(2,'iran',17,
  p(18,19,20)+video('461227','Chiến hạm Mỹ phóng tên lửa hành trình',P[22])+p(23,24)+
- split(p(27,28),fig('e2-hormuz',P[25]+'.','Đồ họa'))+p(29)+gallery(2,range(31,39),'Chiến sự qua ảnh'),'bg-2'))
+ split(p(27,28),fig('e2-hormuz','','Đồ họa',alt=P[25]))+p(29)+gallery(2,range(31,39),'Chiến sự qua ảnh'),'bg-2'))
 c.append(chapter(3,'nepal',44,
  p(45,46)+video('461141','Thảm họa lũ quét Nepal',P[48])+p(49,50)+quote(51,'Balendra Shah')+gallery(3,range(53,59),'Thảm họa qua ảnh'),'bg-3'))
 c.append(chapter(4,'bau-cu-my',63,
- '<div class="duo wide">'+fig('e4-1',strip(65),'Ảnh 1/2')+fig('e4-2',strip(66),'Ảnh 2/2')+'</div>'+p(67,68,69)+hemi+
+ pair(('e4-1',strip(65)),('e4-2',strip(66)))+p(67,68,69)+hemi+
  p(89)+fig('e4-cnn',P[91],'Đồ họa','wide')+p(93,94),'bg-4'))
 c.append(chapter(5,'cau-crimea',95,
  p(97)+graphic('vitri','Vị trí cầu Crimea.','Đồ họa vị trí cầu Crimea','map')+p(98,99)+graphic('chiendich','Chiến dịch đánh sập cầu Crimea.','Đồ họa chiến dịch đánh sập cầu Crimea','xl')+p(102,103,104)+gallery(5,range(107,115),'Chiến sự qua ảnh'),'bg-5'))
-end=f'''<section class="end" aria-labelledby="hend"><h3 id="hend" class="sr">Câu hỏi của phi thuyền</h3><p>{t(129)}</p>
+end=f'''<section class="end" aria-labelledby="hend"><h3 id="hend" class="sr">Câu hỏi của phi thuyền</h3><div class="last"><p>{t(129)}</p>
+<footer class="credit"><b>{t(133)}</b><span>Đồ họa có sự hỗ trợ của AI</span></footer></div>
 <div class="field" aria-hidden="true"><i class="far"></i><div class="strip"><i></i></div></div></section>'''
 c.append(chapter(6,'thuong-dinh',115,
- fig('e6-1',P[117],'Ảnh 1/2','wide')+p(119,120,121)+fig('e6-2',P[123],'Ảnh 2/2','wide')+p(125,126)+quote(127,'Wang Wen')+end,'bg-6'))
+ p(119)+fig('e6-1',P[117],'Ảnh 1/2','wide')+p(120,121)+fig('e6-2',P[123],'Ảnh 2/2','wide')+p(125,126)+quote(127,'Wang Wen')+end,'bg-6'))
 marks=[('venezuela','03/01','Venezuela'),('iran','28/02','Iran'),('nepal','26/08','Nepal'),('bau-cu-my','03/11','Bầu cử Mỹ'),('cau-crimea','17/11','Cầu Crimea'),('thuong-dinh','19/11','Thượng đỉnh 3 bên')]
 nav='<nav id="tl" aria-label="Dòng thời gian"><i class="fill"></i><a href="#mo-dau" class="home" aria-label="Về trang bìa"><b>2026</b></a>'+''.join(f'<a href="#{s}"><b>{d}</b><span>{n}</span></a>' for s,d,n in marks)+'</nav>'
 head=open('assets/src/header.html',encoding='utf8').read()
