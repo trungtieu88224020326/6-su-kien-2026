@@ -104,7 +104,25 @@ figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{f
  #box .ctl{inset:10px 66px auto 16px;width:auto;display:flex;align-items:center}#box .num{margin-right:auto}#box [data-x]{top:10px}#box [data-i]{margin:0}#box .ctl button{width:42px;height:42px}
 }
 
-#bar{position:fixed;z-index:4;inset:0 0 auto;height:calc(54px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 98px 0 var(--gut);display:flex;align-items:center;font:700 14px/1.3 var(--serif);transform:translateY(-101%);transition:transform .35s,background .3s}#bar.in{transform:none}#bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Header VnExpress: ẩn khi cuộn xuống, hiện lại khi cuộn lên */
+:root{--top:63px}
+#topbar{position:fixed;z-index:12;inset:0 0 auto;height:var(--top);background:#fff;color:#333;border-bottom:1px solid #eee;font-family:var(--sans);transition:transform .25s cubic-bezier(.7,1,.7,1)}
+.nav-up #topbar{transform:translateY(-101%)}
+#topbar .wrap{height:100%;max-width:1100px;width:calc(100% - 30px);margin:auto;display:flex;align-items:center;gap:6px}
+#topbar button{border:0;background:none;padding:0;cursor:pointer;color:#999}
+#topbar .navbar-toggle{width:44px;height:44px;margin-left:-13px;display:grid;place-items:center}
+.navbar-toggle i{position:relative;width:18px;height:2px;background:#999;transition:background .2s}.navbar-toggle i::before,.navbar-toggle i::after{content:"";position:absolute;left:0;width:18px;height:2px;background:inherit;top:-6px;transition:transform .3s,top .3s,background .2s}.navbar-toggle i::after{top:6px}
+.navbar-toggle:hover i{background:#9f224e}.navbar-toggle[aria-expanded=true] i{background:transparent}.navbar-toggle[aria-expanded=true] i::before,.navbar-toggle[aria-expanded=true] i::after{top:0;background:#999;transform:rotate(45deg)}.navbar-toggle[aria-expanded=true] i::after{transform:rotate(-45deg)}
+#topbar .logo{display:block;width:170px;height:46px}#topbar .logo img{width:100%;height:100%;object-fit:contain;object-position:0 50%}
+#topbar form{margin-left:auto;width:150px;height:28px;display:flex;align-items:center;border:1px solid #ccc;border-radius:20px;padding:0 4px 0 12px}#topbar form:focus-within{border-color:#9f224e}
+#topbar input{flex:1;min-width:0;border:0;outline:0;background:none;font:400 12px var(--sans);color:#333;appearance:none}#topbar form button{width:26px;height:26px;display:grid;place-items:center}#topbar form svg{width:15px;stroke:currentColor;stroke-width:3;fill:none}
+#menu-box{position:fixed;z-index:11;left:0;top:var(--top);bottom:0;width:280px;max-width:86vw;background:#f4f4f4;color:#333;overflow-y:auto;overscroll-behavior:contain;transform:translateX(-101%);visibility:hidden;transition:transform .25s cubic-bezier(.7,1,.7,1),visibility 0s .25s}
+.menu-open #menu-box{transform:none;visibility:visible;transition-delay:0s}.menu-mask{position:fixed;inset:0;z-index:10;background:#0006;opacity:0;pointer-events:none;transition:opacity .25s}.menu-open .menu-mask{opacity:1;pointer-events:auto}
+#menu-box ul{list-style:none;margin:0;padding:0}#menu-box li a{display:block;font:700 16px/40px var(--sans);padding-left:20px;border-bottom:1px dotted #c3c3c3;color:#333;text-decoration:none}#menu-box li:is(.active,:hover) a,#menu-box li a:focus-visible{background:#9f224e;color:#fff}
+#menu-box .copy{background:#d0d0d0;color:#5c5c5c;padding:18px 20px 40px;font:400 14px/1.5 var(--sans)}#menu-box .copy p{margin:0 0 10px;font:inherit;color:inherit}#menu-box .copy a{color:#333;text-decoration:none}
+@media(max-width:767px){#topbar form{display:none}}
+
+#bar{position:fixed;z-index:4;inset:0 0 auto;height:calc(54px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 98px 0 var(--gut);display:flex;align-items:center;font:700 14px/1.3 var(--serif);transform:translateY(-101%);transition:transform .35s,background .3s,top .25s}#bar.in{transform:none}html:not(.nav-up) #bar{top:var(--top)}#bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch[data-n="1"] .bg>img{object-position:48% 0}.ch[data-n="1"] .shade::before{background:linear-gradient(0deg,var(--bg) 8%,color-mix(in srgb,var(--bg) 86%,transparent) 40%,color-mix(in srgb,var(--bg) 30%,transparent) 66%,color-mix(in srgb,var(--bg) 22%,transparent))}.ch[data-n="4"] .bg>img{object-position:50% 0}
 
 /* Cuộn ngang */

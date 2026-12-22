@@ -89,13 +89,14 @@ c.append(chapter(6,'thuong-dinh',115,
  fig('e6-1',P[117],'Ảnh 1/2','wide')+p(119,120,121)+fig('e6-2',P[123],'Ảnh 2/2','wide')+p(125,126)+quote(127,'Wang Wen')+end,'bg-6'))
 marks=[('venezuela','03/01','Venezuela'),('iran','28/02','Iran'),('nepal','26/08','Nepal'),('bau-cu-my','03/11','Bầu cử Mỹ'),('cau-crimea','17/11','Cầu Crimea'),('thuong-dinh','19/11','Thượng đỉnh 3 bên')]
 nav='<nav id="tl" aria-label="Dòng thời gian"><i class="fill"></i><a href="#mo-dau" class="home" aria-label="Về trang bìa"><b>2026</b></a>'+''.join(f'<a href="#{s}"><b>{d}</b><span>{n}</span></a>' for s,d,n in marks)+'</nav>'
+head=open('assets/src/header.html',encoding='utf8').read()
 def page(css,js): return f'''<!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{t(0)}</title><meta name="description" content="{E(P[1].replace("LEAD: ",""))}">
 <meta property="og:type" content="article"><meta property="og:title" content="{t(0)}"><meta property="og:locale" content="vi_VN">
 <script>function noImg(i){{i.parentNode.classList.add('empty');i.remove()}}</script>
 {css}</head><body><a class="skip" href="#venezuela">Tới sự kiện đầu tiên</a>
-<canvas id="gl" aria-hidden="true"></canvas>
+{head}<canvas id="gl" aria-hidden="true"></canvas>
 <main id="scroller"><div id="stage"><div id="track">{''.join(c)}</div></div></main>
 <div id="bar" aria-hidden="true"><span></span></div>{nav}
 <dialog id="box" tabindex="-1" aria-label="Xem ảnh chi tiết"><div class="pic"><img alt=""></div><p class="note"></p>
@@ -107,6 +108,7 @@ def uri(f,mt): return f'data:{mt};base64,'+base64.b64encode(open(f,'rb').read())
 fc=re.sub(r'\.\./fonts-meri/[\w-]+\.woff2',lambda m:uri('assets/'+m[0][3:],'font/woff2'),open('assets/src/fonts.css').read())
 one=page(f'<style>{fc}\n{open("assets/src/style.css").read()}</style>',''.join('<script>'+open(s).read().replace('</script','<\\/script')+'</script>' for s in V+J))
 one=re.sub(r'src="(assets/img/[\w-]+\.jpg)"',lambda m:f'src="{uri(m[1],"image/jpeg")}"' if os.path.exists(m[1]) else m[0],one)
+one=one.replace('assets/img/logo-vnexpress.png',uri('assets/img/logo-vnexpress.png','image/png'))
 one=re.sub(r'<iframe src="(assets/graphics/\w+\.html)"',lambda m:'<iframe data-doc="'+base64.b64encode(open(m[1],'rb').read()).decode()+'"',one)
 os.makedirs('assets/dist',exist_ok=True); open('assets/dist/6-su-kien-2026.html','w').write(one)
 need=re.findall(r'src="(assets/img/[\w-]+\.jpg)"',open('index.html').read())

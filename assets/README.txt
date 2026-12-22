@@ -8,3 +8,4 @@ Video VnExpress: tìm data-video-id="461227" và "461141" trong index.html, thay
 Dựng lại sau khi sửa assets/src/build.py: python3 assets/src/build.py (tạo cả assets/dist/6-su-kien-2026.html, bản một tệp).
 Video đồ họa Venezuela: assets/graphics/maduro.html (tự chạy, có nhạc nền, dài 38 giây).
 Địa chỉ từng phần: /#venezuela, /#iran, /#nepal, /#bau-cu-my, /#cau-crimea, /#thuong-dinh (tự đổi khi cuộn; sửa tên ở biến marks và chapter() trong assets/src/build.py).
+Header VnExpress: assets/src/header.html (menu, ô tìm kiếm, logo). Logo lấy từ s1.vnecdn.net, không tải được thì dùng assets/img/logo-vnexpress.png.

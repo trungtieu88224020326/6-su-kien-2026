@@ -2,7 +2,7 @@
 // kèm vệt sáng từ các ống phụt. app.js gọi Ship.set({...}) mỗi khi vị trí cuộn đổi.
 const Ship = (() => {
   const cv = document.getElementById('gl'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const S = { hero: 1, ch: 0, vel: 0, boost: 0, dir: 1, acc: '#fff', wide: true, jump: false };
+  const S = { hero: 1, ch: 0, vel: 0, boost: 0, dir: 1, acc: '#fff', wide: true, jump: false, top: 0 };
   const fallback = () => { cv.remove(); const d = document.createElement('div'); d.className = 'shipsvg'; d.innerHTML = `<img src="${SHIP_IMG}" alt="">`; document.body.append(d); return { set() {}, state: S, step() {} }; };
   if (!window.THREE) return fallback();
   let gl; try { gl = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); } catch (e) { return fallback(); }
@@ -49,7 +49,7 @@ const Ship = (() => {
     // khối rộng 1100px (slide ảnh, đồ họa) đi ngang tầm tàu: tàu thu vào phần lề còn trống để không che nội dung
     const one = px1 * unit * .55 * SW, side = Math.max(.085, 112 / W), low = H - foot - 14 - one * .42 * .24; // low: cao độ bay khi đang đọc, ngay trên dòng thời gian
     const wall = w ? gals.map(g => g.getBoundingClientRect()).find(r => r.left > 0 && r.right < W && r.top < low + 170 && r.bottom > low - 170) : null; if (wall) c.room = W - wall.right; c.g = D(c.g, wall ? 1 - h : 0, 7, dt);
-    const rx = w ? .5 - lerp(side, Math.min(side, c.room * .48 / W), c.g) : .5 - 46 / W, ry = w ? .5 - low / H : .5 - 28 / H, rs = w ? lerp(.42, Math.min(.42, (c.room - 22) / one), c.g) : 62 / one, hx = w ? P[0] : 0, top = !w && [1, 4].includes(Math.round(S.ch)), hy = w ? P[1] : top ? .41 : .29, hs = w ? P[2] : top ? .8 : 1.25;
+    const rx = w ? .5 - lerp(side, Math.min(side, c.room * .48 / W), c.g) : .5 - 46 / W, ry = w ? .5 - low / H : .5 - (28 + S.top) / H, rs = w ? lerp(.42, Math.min(.42, (c.room - 22) / one), c.g) : 62 / one, hx = w ? P[0] : 0, top = !w && [1, 4].includes(Math.round(S.ch)), hy = w ? P[1] : top ? .41 : .29, hs = w ? P[2] : top ? .8 : 1.25;
     const box = strip && S.ch > 5.4 ? strip.getBoundingClientRect() : null;
     if (!LD.on && box && box.bottom < H - 24) Object.assign(LD, { on: true, t: calm ? 99 : c.gone ? OUT : 0, x0: c.x, y0: c.y }); else if (LD.on && (!box || box.top > H * .95)) { c.out = c.gone = c.enter = false; LD.on = false; ribs.forEach(r => { r.hist.length = 0; }); }
     const lands = LD.on, v = calm || lands ? 0 : S.vel; c.v = D(c.v, v, 6, dt); c.b = D(c.b, S.boost, 4, dt); const sp = Math.min(1, Math.abs(c.v) + c.b), k = calm ? 60 : 5;

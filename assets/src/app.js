@@ -10,6 +10,14 @@
 
   let horizontal = false, seg = [], now = -1, H = innerHeight, W = innerWidth, vel = 0;
 
+  /* Header VnExpress: cuộn xuống thì ẩn, cuộn lên thì hiện; nút ba gạch mở danh sách chuyên mục */
+  { const menu = $('#menu-box'), btn = $('.navbar-toggle'), nav = up => { root.classList.toggle('nav-up', up); Ship.set({ top: up ? 0 : 63 }); }; let last = 0;
+    const open = on => { root.classList.toggle('menu-open', on); menu.inert = !on; btn.setAttribute('aria-expanded', on); btn.setAttribute('aria-label', on ? 'Đóng menu' : 'Mở menu'); on ? lenis?.stop() : lenis?.start(); if (on) nav(false); };
+    btn.onclick = () => open(menu.inert); $('.menu-mask').onclick = () => { open(false); };
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.inert) { open(false); btn.focus(); } });
+    $('#topbar').addEventListener('focusin', () => nav(false)); nav(false);
+    addEventListener('scroll', () => { const y = Math.max(0, scrollY); if (!ready || Math.abs(y - last) <= 10) { if (!ready) last = y; return; } if (menu.inert && document.activeElement?.name !== 'q') nav(y > last && y > 63); last = y; }, { passive: true }); }
+
   /* Mỗi phần có địa chỉ riêng (#venezuela, #iran…): tự đổi khi cuộn tới, bấm mốc thì thêm vào lịch sử để nút Quay lại hoạt động */
   let urlT = 0, ready = false; const urlOf = i => i > 0 ? '#' + chs[i].id : location.pathname + location.search;
   const setUrl = (i, push) => { if ((i > 0 ? '#' + chs[i].id : '') !== location.hash) try { history[push ? 'pushState' : 'replaceState'](null, '', urlOf(i)); } catch (e) {} };
@@ -82,7 +90,7 @@
   /* Điều hướng */
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const i = chs.findIndex(c => '#' + c.id === a.getAttribute('href')); if (i < 0) return; e.preventDefault(); setUrl(i, true); goTo(i); });
   addEventListener('popstate', () => { const i = chs.findIndex(c => '#' + c.id === location.hash); if (i >= 0 || !location.hash) goTo(Math.max(0, i)); });
-  addEventListener('keydown', e => { if (!horizontal || e.altKey || e.metaKey || e.ctrlKey || e.target.closest('input,textarea,.gal,dialog')) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); goTo(clamp(0, 6, now + d)); } });
+  addEventListener('keydown', e => { if (!horizontal || e.altKey || e.metaKey || e.ctrlKey || e.target.closest('input,textarea,.gal,dialog,#menu-box')) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); goTo(clamp(0, 6, now + d)); } });
   // Tab tới phần tử ngoài khung nhìn: đưa bài tới đúng chỗ
   document.addEventListener('focusin', e => { if (!horizontal || !e.target.matches(':focus-visible')) return; const i = parts.findIndex(p => p.inner.contains(e.target)); if (i < 0) return; const top = e.target.getBoundingClientRect().top - parts[i].inner.getBoundingClientRect().top; const y = seg[i].read + clamp(0, seg[i].over, top - H * .35); const r = e.target.getBoundingClientRect(); if (r.top < 40 || r.bottom > H - 90 || r.left < 0 || r.left > W) lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); });
   $('[data-hint]').onclick = () => to(horizontal ? seg[0].read + seg[0].over : $('.brief').getBoundingClientRect().top + scrollY);
