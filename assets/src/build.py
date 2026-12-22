@@ -85,8 +85,8 @@ c.append(chapter(2,'iran',17,
 c.append(chapter(3,'nepal',44,
  p(45,46)+video('461141','Thảm họa lũ quét Nepal',P[48])+p(49,50)+quote(51,'Balendra Shah')+gallery(3,range(53,59),'Thảm họa qua ảnh'),'bg-3'))
 c.append(chapter(4,'bau-cu-my',63,
- pair(('e4-1',strip(65)),('e4-2',strip(66)))+p(67,68,69)+hemi+
- p(89)+fig('e4-cnn',P[91],'Đồ họa','wide')+p(93,94),'bg-4'))
+ p(67,68,69)+hemi+
+ p(89)+fig('e4-cnn',P[91],'Đồ họa','wide')+p(93,94)+pair(('e4-1',strip(65)),('e4-2',strip(66))),'bg-4'))
 c.append(chapter(5,'cau-crimea',95,
  p(97)+graphic('vitri','Vị trí cầu Crimea.','Đồ họa vị trí cầu Crimea','map')+p(98,99)+graphic('chiendich','Chiến dịch đánh sập cầu Crimea.','Đồ họa chiến dịch đánh sập cầu Crimea','xl')+p(102,103,104)+gallery(5,range(107,115),'Chiến sự qua ảnh'),'bg-5'))
 end=f'''<section class="end" aria-labelledby="hend"><h3 id="hend" class="sr">Câu hỏi của phi thuyền</h3><div class="last"><p>{t(129)}</p>
