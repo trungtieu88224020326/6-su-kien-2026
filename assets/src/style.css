@@ -47,6 +47,8 @@ h3{font:700 clamp(21px,1.75vw,27px)/1.35 var(--serif)}
 .wait{aspect-ratio:3/2;place-content:center;justify-items:center;text-align:center;gap:6px;background:var(--pane);border:1px solid var(--line);padding:16px}
 .wait b{font:700 17px var(--serif)}.wait span{font-size:14px;color:var(--soft)}
 .iframe-container{position:relative;aspect-ratio:16/9;background:#000}.iframe-container iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* video dọc 9:16, cao vừa một màn hình */
+.video.tall .video-view,.video.tall figcaption{width:min(100%,(100svh - var(--tl) - 140px)*9/16);margin-inline:auto}.video.tall .iframe-container{aspect-ratio:9/16}
 figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{font-style:italic}
 .graphic.map iframe{aspect-ratio:1573/944}.clip{container-type:inline-size}.graphic.clip iframe{aspect-ratio:auto;height:min(100svh - var(--tl) - 90px,100cqw*16/9 + 52px)}
 

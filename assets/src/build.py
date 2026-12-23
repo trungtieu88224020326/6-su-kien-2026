@@ -29,9 +29,9 @@ def img(name,alt,label):
 VE=['Tổng thống Maduro bị bịt mặt, còng tay trên tàu chiến USS Iwo Jima ngày 3/1. Ảnh: Truth Social/realDonaldTrump','Tổng thống Mỹ Donald Trump theo dõi chiến dịch của quân đội từ Florida, cùng với Giám đốc CIA John Ratcliffe (trái) và Ngoại trưởng Marco Rubio (phải). Ảnh: AP','Tổng thống Maduro bị áp giải đến tòa án New York ngày 5/1. Ảnh: Reuters','Tổng thống Mỹ Donald Trump ngày 27/10 phát biểu tại cuộc mít tinh vận động cho cuộc bầu cử giữa kỳ, phía trước tàu chở dầu Angerona, con tàu vận chuyển dầu thô từ Venezuela neo đậu tại Corpus Christi, bang Texas. Ảnh: Reuters']
 def fig(name,s,label='Ảnh tư liệu',cls='',alt=None):
     return f'<figure class="fig {cls}">{img(name,alt or s,label)}{cap(s)}</figure>'
-def video(vid,label,s=None):
+def video(vid,label,s=None,cls=''):
     # trình phát VnExpress, tỷ lệ 16:9; [articleID] do hệ thống bài viết điền
-    return (f'<figure class="fig wide video"><div class="video-container"><div class="video-view"><div class="iframe-container">'
+    return (f'<figure class="fig wide video {cls}"><div class="video-container"><div class="video-view"><div class="iframe-container">'
             f'<iframe data-image="1" data-status="stop" data-view="outview" class="iframe_video_block parser_player_vnexpress clearfix" id="player_{vid}_0" title="Video: {label}" '
             f'src="https://video.vnexpress.net/parser.html?id={vid}&amp;t=2&amp;ft=video&amp;si=1003159&amp;ap=0&amp;ishome=0&amp;player_id={vid}_0&amp;articleId=[articleID]" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>'
             f'</div></div></div>{cap(s) if s else ""}</figure>')
@@ -76,7 +76,7 @@ intro=f'''
 <button type="button" class="go" id="go">Khởi hành {ARW}</button></div></div></div></section>'''
 c=[intro]
 c.append(chapter(1,'venezuela',7,
- p(8)+clip('maduro','Mỹ bắt Tổng thống Venezuela Nicolas Maduro như thế nào.')+split(p(9),fig('e1-1',VE[0],'Ảnh 1/4'))+
+ p(8)+video('431328','Mỹ bắt Tổng thống Venezuela Nicolas Maduro','Mỹ bắt Tổng thống Venezuela Nicolas Maduro như thế nào.','tall')+split(p(9),fig('e1-1',VE[0],'Ảnh 1/4'))+
  '<div class="duo wide">'+''.join(fig(f'e1-{k}',VE[k-1],f'Ảnh {k}/4') for k in(2,3))+'</div>'+
  p(12,13)+split(p(14),fig('e1-4',VE[3],'Ảnh 4/4'))+p(16),'bg-1'))
 c.append(chapter(2,'iran',17,
