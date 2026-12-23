@@ -10,6 +10,4 @@ assets/fonts/       Merriweather và bộ icon của menu
 assets/graphics/    hai đồ họa cầu Crimea
 
 Video VnExpress: tìm "parser.html?id=" trong index.html và đổi ID (mỗi video có 3 chỗ chứa ID).
-Khu Ý kiến cuối trang: hiện là ảnh assets/images/y-kien.png trong <section id="ykien">.
-Bình luận: dán mã vào giữa hai dòng COMMENTS BOX trong index.html (khung id="box_comment").
 Địa chỉ từng phần: #venezuela, #iran, #nepal, #bau-cu-my, #cau-crimea, #thuong-dinh.

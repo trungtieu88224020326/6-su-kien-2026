@@ -11,14 +11,13 @@
   let horizontal = false, seg = [], now = -1, H = innerHeight, W = innerWidth, vel = 0;
 
   /* Header VnExpress: cuộn xuống thì ẩn, cuộn lên thì hiện; nút ba gạch mở danh sách chuyên mục */
-  { const nav = up => { root.classList.toggle('nav-up', up); Ship.set({ top: up ? 0 : 63 }); }; let last = 0, cur = null;
-    const panes = [['menu-open', $('#menu-box'), $('.navbar-toggle')], ['cmt-open', $('#box_comment'), $('.button-comments')]]; // danh sách chuyên mục bên trái, bình luận bên phải
-    const open = p => { cur = p; panes.forEach(q => { const on = q === p; root.classList.toggle(q[0], on); q[1].inert = !on; q[2].setAttribute('aria-expanded', on); }); panes[0][2].setAttribute('aria-label', p === panes[0] ? 'Đóng menu' : 'Mở menu'); p ? lenis?.stop() : lenis?.start(); if (p) nav(false); };
-    const shut = () => { const b = cur?.[2]; open(null); b?.focus(); };
-    panes.forEach(p => { p[2].onclick = () => open(cur === p ? null : p); }); $('.menu-mask').onclick = () => open(null); $('.close-x').onclick = shut;
-    addEventListener('keydown', e => { if (e.key === 'Escape' && cur) shut(); });
+  { const nav = up => { root.classList.toggle('nav-up', up); Ship.set({ top: up ? 0 : 63 }); }; let last = 0;
+    const toggle = $('.navbar-toggle'), menu = $('#menu-box'); let shown = false; // danh sách chuyên mục bên trái
+    const open = on => { shown = on; root.classList.toggle('menu-open', on); menu.inert = !on; toggle.setAttribute('aria-expanded', on); toggle.setAttribute('aria-label', on ? 'Đóng menu' : 'Mở menu'); on ? lenis?.stop() : lenis?.start(); if (on) nav(false); };
+    toggle.onclick = () => open(!shown); $('.menu-mask').onclick = () => open(false);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && shown) { open(false); toggle.focus(); } });
     $('#topbar').addEventListener('focusin', () => nav(false)); nav(false);
-    addEventListener('scroll', () => { const y = Math.max(0, scrollY); if (held || Math.abs(y - last) <= 10) { if (held) last = y; return; } if (!cur && document.activeElement?.name !== 'q') nav(y > last && y > 63); last = y; }, { passive: true }); }
+    addEventListener('scroll', () => { const y = Math.max(0, scrollY); if (held || Math.abs(y - last) <= 10) { if (held) last = y; return; } if (!shown && document.activeElement?.name !== 'q') nav(y > last && y > 63); last = y; }, { passive: true }); }
 
   /* Mỗi phần có địa chỉ riêng (#venezuela, #iran…): tự đổi khi cuộn tới, bấm mốc thì thêm vào lịch sử để nút Quay lại hoạt động */
   let urlT = 0, ready = false, held = true; // held: trang đang tự giữ chỗ lúc mới mở, chưa tính là người đọc cuộn
@@ -38,7 +37,7 @@
 
   // Thanh tên chương trên điện thoại, cũng là chỗ đậu của phi thuyền khi đang đọc
   const bar = $('#bar'), names = chs.map(c => $('h1,h2', c).textContent);
-  function chapterBar(i, y) { bar.classList.toggle('in', y < -innerHeight * .45 && scroller.getBoundingClientRect().bottom > 120); if (bar.dataset.i !== String(i)) { bar.dataset.i = i; bar.firstChild.textContent = names[i]; const s = getComputedStyle(chs[i]); bar.style.background = s.getPropertyValue('--bg'); bar.style.color = s.getPropertyValue('--ink'); } }
+  function chapterBar(i, y) { bar.classList.toggle('in', y < -innerHeight * .45); if (bar.dataset.i !== String(i)) { bar.dataset.i = i; bar.firstChild.textContent = names[i]; const s = getComputedStyle(chs[i]); bar.style.background = s.getPropertyValue('--bg'); bar.style.color = s.getPropertyValue('--ink'); } }
 
   /* Máy tính: lăn dọc -> đọc hết chương (cuộn trong) -> trượt ngang sang chương sau */
   function measure() {
@@ -86,10 +85,6 @@
   });
   mm.add('(max-width:1023.98px)', () => { const st = ScrollTrigger.create({ start: 0, end: 'max', onUpdate: drawV, onRefresh: drawV }); drawV(); return () => st.kill(); });
 
-  /* Hết bài: dòng thời gian cuộn lên theo bài để lộ khu Ý kiến bên dưới, phi thuyền không bay đè lên khu này */
-  let out = 0; gsap.ticker.add(() => { const v = Math.max(0, Math.round(innerHeight - scroller.getBoundingClientRect().bottom)); if (v === out) return; out = v;
-    tl.style.transform = v ? `translateY(${-v}px)` : ''; $$('#gl').forEach(e => { e.style.clipPath = v ? `inset(0 0 ${v}px 0)` : ''; }); $$('.shipsvg').forEach(e => { e.style.visibility = v ? 'hidden' : ''; }); });
-
   /* Vận tốc cuộn -> phi thuyền tăng tốc, nghiêng cánh */
   // Hướng bay theo chiều cuộn gần nhất: chỉ đổi khi cuộn ngược quá 6% màn hình, ngừng cuộn thì giữ nguyên
   let py = scrollY, turn = 0, dir = 1; gsap.ticker.add(() => { const y = scrollY, d = (y - py) / innerHeight; py = y; turn = d * dir < 0 ? turn + Math.abs(d) : d ? 0 : turn; if (turn > .06) { dir = -dir; turn = 0; Ship.set({ dir }); } vel += (clamp(-1, 1, d * 14) - vel) * .15; const s = horizontal && seg.find(s => y < s.next), fly = s ? y > s.go : false; Ship.set({ vel: vel * (horizontal ? (fly ? 1 : .22) : .5) }); });
@@ -97,7 +92,7 @@
   /* Điều hướng */
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const i = chs.findIndex(c => '#' + c.id === a.getAttribute('href')); if (i < 0) return; e.preventDefault(); setUrl(i, true); goTo(i); });
   addEventListener('popstate', () => { const i = chs.findIndex(c => '#' + c.id === location.hash); if (i >= 0 || !location.hash) goTo(Math.max(0, i)); });
-  addEventListener('keydown', e => { if (!horizontal || e.altKey || e.metaKey || e.ctrlKey || e.target.closest('input,textarea,.gal,dialog,#menu-box,#box_comment')) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); goTo(clamp(0, 6, now + d)); } });
+  addEventListener('keydown', e => { if (!horizontal || e.altKey || e.metaKey || e.ctrlKey || e.target.closest('input,textarea,.gal,dialog,#menu-box')) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); goTo(clamp(0, 6, now + d)); } });
   // Tab tới phần tử ngoài khung nhìn: đưa bài tới đúng chỗ
   document.addEventListener('focusin', e => { if (!horizontal || !e.target.matches(':focus-visible')) return; const i = parts.findIndex(p => p.inner.contains(e.target)); if (i < 0) return; const top = e.target.getBoundingClientRect().top - parts[i].inner.getBoundingClientRect().top; const y = seg[i].read + clamp(0, seg[i].over, top - H * .35); const r = e.target.getBoundingClientRect(); if (r.top < 40 || r.bottom > H - 90 || r.left < 0 || r.left > W) lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); });
   $('[data-hint]').onclick = () => to(horizontal ? seg[0].read + seg[0].over : $('.brief').getBoundingClientRect().top + scrollY);
