@@ -99,6 +99,9 @@
   // Hướng bay theo chiều cuộn gần nhất: chỉ đổi khi cuộn ngược quá 6% màn hình, ngừng cuộn thì giữ nguyên
   let py = scrollY, turn = 0, dir = 1; gsap.ticker.add(() => { const y = scrollY, d = (y - py) / innerHeight; py = y; turn = d * dir < 0 ? turn + Math.abs(d) : d ? 0 : turn; if (turn > .06) { dir = -dir; turn = 0; Ship.set({ dir }); } vel += (clamp(-1, 1, d * 14) - vel) * .15; const s = horizontal && seg.find(s => y < s.next), fly = s ? y > s.go : false; Ship.set({ vel: vel * (horizontal ? (fly ? 1 : .22) : .5) }); });
 
+  // vẽ phi thuyền sau khi trang đã cuộn xong trong cùng khung hình, để tàu không trễ so với đường băng
+  gsap.ticker.add(() => Ship.tick());
+
   /* Điều hướng */
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const i = chs.findIndex(c => '#' + c.id === a.getAttribute('href')); if (i < 0) return; e.preventDefault(); setUrl(i, true); goTo(i); });
   addEventListener('popstate', () => { const i = chs.findIndex(c => '#' + c.id === location.hash); if (i >= 0 || !location.hash) goTo(Math.max(0, i)); });

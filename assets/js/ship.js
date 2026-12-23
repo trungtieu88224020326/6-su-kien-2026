@@ -3,7 +3,7 @@
 const Ship = (() => {
   const cv = document.getElementById('gl'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const S = { hero: 1, ch: 0, vel: 0, boost: 0, dir: 1, acc: '#fff', wide: true, jump: false, top: 0 };
-  const fallback = () => { cv.remove(); const d = document.createElement('div'); d.className = 'shipsvg'; d.innerHTML = `<img src="${SHIP_IMG}" alt="">`; document.body.append(d); return { set() {} }; };
+  const fallback = () => { cv.remove(); const d = document.createElement('div'); d.className = 'shipsvg'; d.innerHTML = `<img src="${SHIP_IMG}" alt="">`; document.body.append(d); return { set() {}, tick() {} }; };
   if (!window.THREE) return fallback();
   let gl; try { gl = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); } catch (e) { return fallback(); }
   const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .1, 200); cam.position.z = 20;
@@ -75,6 +75,8 @@ const Ship = (() => {
         tilt = SLOPE + lerp(.2, 0, sm(TD, TD + .2)) * (q < TD ? sm(0, .15) * .5 + .5 : 1); // ngóc mũi khi tiếp đất, rồi hạ mũi
       }
     }
+    // đường băng đã vào khung hình: phi thuyền không bao giờ xuống thấp hơn mặt đường, kể cả khi người đọc cuộn vọt tới
+    if (box && box.top < H) { const size = unit * c.s * .55, air = !lands || LD.t < OUT, road = (.5 - (box.top + box.height * (air ? 0 : .5)) / H) * vh; c.y = Math.max(c.y, (road + (air ? .42 * SW : .8 * Math.cos(.26)) * size) / vh); }
     model.gear(gear);
     const bob = calm ? 0 : air * Math.sin(t * 1.15) * .011, shake = c.b * .008 * Math.sin(t * 55), size = unit * c.s * .55;
     ship.position.set((c.x + (c.mx * .012 + (sp - Math.abs(c.b) * .3) * .03 * Math.sign(c.v || 1)) * (1 - c.g)) * vw, (c.y + bob + c.my * .012 + shake) * vh, 0);
@@ -101,6 +103,5 @@ const Ship = (() => {
     });
     ship.visible = !c.gone; ribs.forEach((r, j) => { r.m.visible = glows[j].visible = !c.gone; }); gl.render(sc, cam);
   };
-  const loop = n => { requestAnimationFrame(loop); if (!document.hidden) frame(n); }; requestAnimationFrame(loop);
-  return { set(o) { Object.assign(S, o); } };
+    return { set(o) { Object.assign(S, o); }, tick() { if (!document.hidden) frame(performance.now()); } };
 })();
