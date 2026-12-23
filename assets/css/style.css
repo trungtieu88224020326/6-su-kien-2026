@@ -1,6 +1,6 @@
 :root{--serif:Merriweather,Georgia,serif;--sans:Arial,Helvetica,sans-serif;--tl:62px;--gut:clamp(20px,6vw,104px);--col:720px;--top:63px}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%;background:#060b18;color-scheme:dark}
+html{-webkit-text-size-adjust:100%;background:#fff;color-scheme:dark}
 body{margin:0;font:18px/1.6 var(--sans);overflow-x:clip;color:#fff;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,figure,ul{margin:0;padding:0}ul{list-style:none}
 button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}
