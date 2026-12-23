@@ -49,7 +49,12 @@ body{margin:0;font:18px/1.6 var(--sans);overflow-x:clip;color:#222;-webkit-font-
 /* video dọc 9:16, cao vừa một màn hình */
 .video.tall .video-view,.video.tall figcaption{width:min(100%,(100svh - var(--tl) - 140px)*9/16);margin-inline:auto}.video.tall .iframe-container{aspect-ratio:9/16}
 figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{font-style:italic}
-.graphic.map iframe{aspect-ratio:1573/944}
+/* bản đồ cầu Crimea: đường vẽ lặp lại trên ảnh */
+.map svg{display:block;width:100%;height:auto;aspect-ratio:1573/944}
+.map path{fill:none;stroke:#ffd23f;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1;animation:map-draw 3.2s ease-in-out infinite}
+.map g{animation:map-fade 3.2s linear infinite}
+@keyframes map-draw{0%{stroke-dashoffset:1}60%,92%{stroke-dashoffset:0}92.01%,100%{stroke-dashoffset:1}}
+@keyframes map-fade{0%,80%{opacity:1}92%,100%{opacity:0}}
 
 .gal header,.power header{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}.gal h3,.power h3{flex:1 1 200px}
 .count{font-variant-numeric:tabular-nums;font-size:15px}
