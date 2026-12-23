@@ -92,6 +92,8 @@
     tl.style.transform = v ? `translateY(${-v}px)` : ''; $$('#gl').forEach(e => { e.style.clipPath = v ? `inset(0 0 ${v}px 0)` : ''; }); $$('.shipsvg').forEach(e => { e.style.visibility = v ? 'hidden' : ''; }); });
 
   /* Header: nút Bình luận cuộn xuống khu bình luận; nút chia sẻ mở cửa sổ Facebook, X với địa chỉ trang */
+  // khung bình luận do hệ thống chèn vào: bấm vào ô hoặc gõ chữ thì hiện hàng nút Gửi
+  ['focusin', 'input'].forEach(t => addEventListener(t, e => { const row = e.target.matches?.('textarea.txt_comment') && e.target.closest('form')?.querySelector('.block_relative'); if (row) row.style.display = 'block'; }));
   $('.button-comments').onclick = e => { e.preventDefault(); const y = () => { const b = $('#box_comment'); /* khung do hệ thống bình luận chèn vào; chưa có thì tới cuối bài */ return (b ? b.getBoundingClientRect().top : $('#scroller').getBoundingClientRect().bottom) + scrollY; }; to(y, 6 - Math.max(0, now), () => lenis.scrollTo(y(), { force: true })); };
   $$('[data-share]').forEach(a => { a.onclick = e => { e.preventDefault(); const u = encodeURIComponent(location.href.split('#')[0]); window.open(a.dataset.share === 'fb' ? `${a.href}?u=${u}` : `${a.href}?text=${encodeURIComponent(document.title)}&url=${u}`, '_blank', 'width=700,height=450,noopener'); }; });
 
