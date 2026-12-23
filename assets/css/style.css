@@ -64,6 +64,8 @@ figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{f
 .score div:last-child{text-align:right}.score b{display:block;font:700 clamp(34px,3.4vw,50px)/1.1 var(--serif);font-variant-numeric:lining-nums tabular-nums}.score span{font-size:15px}.d{color:#7fb0ff}.r{color:#ff8078}.maj{font-size:13.5px;color:var(--soft);text-align:center;padding-bottom:4px}
 
 .shipsvg img{display:block;width:100%;height:auto}
+/* Khu Ý kiến dưới cuối bài */
+#ykien{background:#fff;padding:24px 0 40px}#ykien img{display:block;width:min(100%,699px);height:auto;margin-inline:auto}
 /* Phần kết: câu hỏi phía trên, đường băng phía dưới để phi thuyền đáp xuống */
 .ch[data-n="6"] .body{padding-bottom:0}
 .body .end{margin:var(--gb) calc(-1*max(var(--gut),(100vw - var(--col))/2)) 0;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:linear-gradient(transparent,#0a1230 55%)}

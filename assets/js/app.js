@@ -38,7 +38,7 @@
 
   // Thanh tên chương trên điện thoại, cũng là chỗ đậu của phi thuyền khi đang đọc
   const bar = $('#bar'), names = chs.map(c => $('h1,h2', c).textContent);
-  function chapterBar(i, y) { bar.classList.toggle('in', y < -innerHeight * .45); if (bar.dataset.i !== String(i)) { bar.dataset.i = i; bar.firstChild.textContent = names[i]; const s = getComputedStyle(chs[i]); bar.style.background = s.getPropertyValue('--bg'); bar.style.color = s.getPropertyValue('--ink'); } }
+  function chapterBar(i, y) { bar.classList.toggle('in', y < -innerHeight * .45 && scroller.getBoundingClientRect().bottom > 120); if (bar.dataset.i !== String(i)) { bar.dataset.i = i; bar.firstChild.textContent = names[i]; const s = getComputedStyle(chs[i]); bar.style.background = s.getPropertyValue('--bg'); bar.style.color = s.getPropertyValue('--ink'); } }
 
   /* Máy tính: lăn dọc -> đọc hết chương (cuộn trong) -> trượt ngang sang chương sau */
   function measure() {
@@ -85,6 +85,10 @@
     return () => { ro.disconnect(); clearTimeout(q); st.kill(); horizontal = false; root.classList.remove('hz'); scroller.style.height = ''; gsap.set([track, ...parts.flatMap(p => [p.inner, p.bg])], { clearProps: 'all' }); parts.forEach(p => { p.shade.style.removeProperty('--dim'); }); };
   });
   mm.add('(max-width:1023.98px)', () => { const st = ScrollTrigger.create({ start: 0, end: 'max', onUpdate: drawV, onRefresh: drawV }); drawV(); return () => st.kill(); });
+
+  /* Hết bài: dòng thời gian cuộn lên theo bài để lộ khu Ý kiến bên dưới, phi thuyền không bay đè lên khu này */
+  let out = 0; gsap.ticker.add(() => { const v = Math.max(0, Math.round(innerHeight - scroller.getBoundingClientRect().bottom)); if (v === out) return; out = v;
+    tl.style.transform = v ? `translateY(${-v}px)` : ''; $$('#gl').forEach(e => { e.style.clipPath = v ? `inset(0 0 ${v}px 0)` : ''; }); $$('.shipsvg').forEach(e => { e.style.visibility = v ? 'hidden' : ''; }); });
 
   /* Vận tốc cuộn -> phi thuyền tăng tốc, nghiêng cánh */
   // Hướng bay theo chiều cuộn gần nhất: chỉ đổi khi cuộn ngược quá 6% màn hình, ngừng cuộn thì giữ nguyên
