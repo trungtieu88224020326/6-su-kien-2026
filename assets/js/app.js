@@ -139,7 +139,7 @@
   box.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); step(d); } });
   box.addEventListener('wheel', e => { if (e.ctrlKey) return; e.preventDefault(); const t = performance.now(); if (Math.abs(e.deltaY) > 8 && t > lock) { lock = t + 550; step(Math.sign(e.deltaY)); } }, { passive: false });
   let tx = NaN, ty = 0; box.addEventListener('touchstart', e => { const t = e.touches; [tx, ty] = t.length === 1 && !e.target.closest('.note') ? [t[0].clientX, t[0].clientY] : [NaN, 0]; }, { passive: true });
-  box.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty, d = Math.abs(dx) > Math.abs(dy) ? dx : dy; if ((visualViewport?.scale ?? 1) < 1.05 && Math.abs(dx) >= 0 && Math.abs(d) > 50) step(d < 0 ? 1 : -1); });
+  box.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty, d = Math.abs(dx) > Math.abs(dy) ? dx : dy; if ((visualViewport?.scale ?? 1) < 1.05 && !Number.isNaN(dx) && Math.abs(d) > 50) step(d < 0 ? 1 : -1); });
   { const m = location.hash.match(LG); if (m && pics[m[1]]) openBox(+m[1]); }
 
   /* Bán nguyệt ghế quốc hội */
@@ -154,11 +154,8 @@
   const bs = $$('.seg button'), show = (t, q) => { bs.forEach((b, i) => b.setAttribute('aria-pressed', i === t)); for (const k in paint) paint[k](t, q); }; show(0, true); let touched = false; bs.forEach((b, i) => { b.onclick = () => { touched = true; show(i); }; });
   const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); setTimeout(() => touched || show(1), 900); } }, { threshold: .6 }); io.observe($('.houses'));
 
-  /* Đồ họa cầu Crimea: khung tự báo chiều cao; bản một tệp giải nén khi sắp tới */
+  /* Đồ họa cầu Crimea: khung tự báo chiều cao */
   const gr = $$('.graphic iframe'); addEventListener('message', e => { const f = gr.find(f => f.contentWindow === e.source), h = e.data?.graphicHeight; if (f && h > 50 && h < 3000) f.style.height = h + 'px'; });
-  const gio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; gio.unobserve(e.target); const d = e.target.dataset.doc; if (d) e.target.srcdoc = new TextDecoder().decode(Uint8Array.from(atob(d), c => c.charCodeAt(0))); }), { rootMargin: '100% 100%' }); gr.forEach(f => gio.observe(f));
-  // video đồ họa: tự dừng khi cuộn qua
-  const cio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) e.target.contentWindow?.postMessage('pause', '*'); })); $$('.clip iframe').forEach(f => cio.observe(f));
   // Video VnExpress nằm ở tên miền khác nên không gửi lệnh dừng được: người đọc đã bấm phát rồi cuộn đi thì nạp lại khung để tắt tiếng
   const played = new Set(); addEventListener('blur', () => setTimeout(() => { const f = document.activeElement; if (f?.matches?.('.iframe-container iframe')) played.add(f); }));
   const vio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && !document.fullscreenElement && played.delete(e.target)) { e.target.src = e.target.src; window.focus(); } })); $$('.iframe-container iframe').forEach(f => vio.observe(f));

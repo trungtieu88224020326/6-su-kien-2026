@@ -3,7 +3,7 @@
 const Ship = (() => {
   const cv = document.getElementById('gl'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const S = { hero: 1, ch: 0, vel: 0, boost: 0, dir: 1, acc: '#fff', wide: true, jump: false, top: 0 };
-  const fallback = () => { cv.remove(); const d = document.createElement('div'); d.className = 'shipsvg'; d.innerHTML = `<img src="${SHIP_IMG}" alt="">`; document.body.append(d); return { set() {}, state: S, step() {} }; };
+  const fallback = () => { cv.remove(); const d = document.createElement('div'); d.className = 'shipsvg'; d.innerHTML = `<img src="${SHIP_IMG}" alt="">`; document.body.append(d); return { set() {} }; };
   if (!window.THREE) return fallback();
   let gl; try { gl = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); } catch (e) { return fallback(); }
   const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .1, 200); cam.position.z = 20;
@@ -101,6 +101,6 @@ const Ship = (() => {
     });
     ship.visible = !c.gone; ribs.forEach((r, j) => { r.m.visible = glows[j].visible = !c.gone; }); gl.render(sc, cam);
   };
-  let auto = true; const loop = n => { if (auto) requestAnimationFrame(loop); if (!document.hidden) frame(n); }; requestAnimationFrame(loop);
-  return { set(o) { Object.assign(S, o); }, state: S, step(n) { auto = false; frame(n); } };
+  const loop = n => { requestAnimationFrame(loop); if (!document.hidden) frame(n); }; requestAnimationFrame(loop);
+  return { set(o) { Object.assign(S, o); } };
 })();

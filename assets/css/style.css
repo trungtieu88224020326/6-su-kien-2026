@@ -1,9 +1,9 @@
-:root{--serif:Merriweather,Georgia,serif;--sans:Arial,Helvetica,sans-serif;--tl:62px;--gut:clamp(20px,6vw,104px);--col:720px}
+:root{--serif:Merriweather,Georgia,serif;--sans:Arial,Helvetica,sans-serif;--tl:62px;--gut:clamp(20px,6vw,104px);--col:720px;--top:63px}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;background:#060b18;color-scheme:dark}
 body{margin:0;font:18px/1.6 var(--sans);overflow-x:clip;color:#fff;-webkit-font-smoothing:antialiased}
-h1,h2,h3,p,figure,ul,ol,fieldset{margin:0;padding:0}ul,ol{list-style:none}fieldset{border:0}
-button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}
+h1,h2,h3,p,figure,ul{margin:0;padding:0}ul{list-style:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}
 :focus-visible{outline:3px solid var(--acc,#fff);outline-offset:3px}
 svg{fill:none;stroke:currentColor;stroke-width:2}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -43,14 +43,11 @@ h3{font:700 clamp(21px,1.75vw,27px)/1.35 var(--serif)}
 .quote figcaption{font:400 16px/1.6 var(--sans);color:var(--soft);padding:0;text-wrap:pretty}.quote figcaption b{color:var(--acc);font-weight:700;font-size:18px}
 .split{display:grid;gap:var(--gb)}.duo{display:grid;gap:28px}.split>div:first-child{display:grid;gap:var(--gp);align-content:start}
 .fig img{display:block;width:100%;height:auto;cursor:zoom-in}
-.frame .wait{display:none}.frame.empty .wait{display:grid}
-.wait{aspect-ratio:3/2;place-content:center;justify-items:center;text-align:center;gap:6px;background:var(--pane);border:1px solid var(--line);padding:16px}
-.wait b{font:700 17px var(--serif)}.wait span{font-size:14px;color:var(--soft)}
 .iframe-container{position:relative;aspect-ratio:16/9;background:#000}.iframe-container iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 /* video dọc 9:16, cao vừa một màn hình */
 .video.tall .video-view,.video.tall figcaption{width:min(100%,(100svh - var(--tl) - 140px)*9/16);margin-inline:auto}.video.tall .iframe-container{aspect-ratio:9/16}
 figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{font-style:italic}
-.graphic.map iframe{aspect-ratio:1573/944}.clip{container-type:inline-size}.graphic.clip iframe{aspect-ratio:auto;height:min(100svh - var(--tl) - 90px,100cqw*16/9 + 52px)}
+.graphic.map iframe{aspect-ratio:1573/944}
 
 .gal header,.power header{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}.gal h3,.power h3{flex:1 1 200px}
 .count{font-variant-numeric:tabular-nums;font-size:15px}
@@ -58,7 +55,7 @@ figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{f
 .xl{margin-inline:calc((100% - min(1100px,100vw - 2*var(--gut)))/2)}
 .row{display:flex;gap:20px;align-items:flex-start}.row>div{flex:var(--w,1) 1 0}
 .gal ul{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start}
-.gal li{flex:none;width:calc((100% - 20px)*var(--w,.5))}.gal li:nth-child(odd){scroll-snap-align:start}.gal li .wait{width:100%}
+.gal li{flex:none;width:calc((100% - 20px)*var(--w,.5))}.gal li:nth-child(odd){scroll-snap-align:start}
 
 .seg{display:flex;border:1px solid var(--line);border-radius:99px;padding:4px}.seg button{border:0;background:none;border-radius:99px;min-height:44px;padding:0 20px;font-size:15px}.seg [aria-pressed=true]{background:#fff;color:#0b2766;font-weight:700}
 .power{background:#071c4d;padding:clamp(20px,3vw,40px)}.houses{display:grid;gap:36px}
@@ -106,7 +103,6 @@ figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{f
 }
 
 /* Header VnExpress: ẩn khi cuộn xuống, hiện lại khi cuộn lên */
-:root{--top:63px}
 #topbar{position:fixed;z-index:12;inset:0 0 auto;height:var(--top);background:#fff;color:#333;border-bottom:1px solid #eee;font-family:var(--sans);transition:transform .25s cubic-bezier(.7,1,.7,1)}
 .nav-up #topbar{transform:translateY(-101%)}
 #topbar .wrap{height:100%;max-width:1100px;width:calc(100% - 30px);margin:auto;display:flex;align-items:center;gap:2px}
@@ -140,8 +136,8 @@ figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{f
  .quote{grid-template-columns:calc((100% - var(--col))/2) minmax(0,1fr)}.quote .mark{grid-row:1/3;font-size:clamp(116px,11.6vw,168px);height:90px;margin-top:-10px}.quote :is(blockquote,figcaption){grid-column:2}
  .hero>div{max-width:min(60vw,1050px)}
  .houses{grid-template-columns:1fr 1fr;gap:36px}
+ #bar{display:none}
 }
-@media(min-width:1024px){#bar{display:none}}
 @media(max-width:1023px){
  :root{--tl:52px}body{font-size:17px}
  .ch[data-n="4"] .bg>img{object-position:80% 0}
