@@ -168,8 +168,6 @@
   const bs = $$('.seg button'), show = (t, q) => { bs.forEach((b, i) => b.setAttribute('aria-pressed', i === t)); for (const k in paint) paint[k](t, q); }; show(0, true); let touched = false; bs.forEach((b, i) => { b.onclick = () => { touched = true; show(i); }; });
   const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); setTimeout(() => touched || show(1), 900); } }, { threshold: .6 }); io.observe($('.houses'));
 
-  /* Đồ họa cầu Crimea: khung tự báo chiều cao */
-  const gr = $$('.graphic iframe'); addEventListener('message', e => { const f = gr.find(f => f.contentWindow === e.source), h = e.data?.graphicHeight; if (f && h > 50 && h < 3000) f.style.height = h + 'px'; });
   // Video VnExpress nằm ở tên miền khác nên không gửi lệnh dừng được: người đọc đã bấm phát rồi cuộn đi thì nạp lại khung để tắt tiếng
   const played = new Set(); addEventListener('blur', () => setTimeout(() => { const f = document.activeElement; if (f?.matches?.('.iframe-container iframe')) played.add(f); }));
   const vio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && !document.fullscreenElement && played.delete(e.target)) { e.target.src = e.target.src; window.focus(); } })); $$('.iframe-container iframe').forEach(f => vio.observe(f));

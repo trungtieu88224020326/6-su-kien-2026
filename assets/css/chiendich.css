@@ -1,0 +1,60 @@
+/* Đồ họa "Chiến dịch đánh sập cầu Crimea" */
+:host{display:block;container-type:inline-size;color-scheme:dark;--bg:transparent;--ink:#fff;--mut:#ffffffc7;--line:#ffffff55;--red:#ff7a6e;color:var(--ink);font:400 16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;text-align:left;letter-spacing:normal}
+p{margin:1em 0}
+*,*::before,*::after{box-sizing:border-box}
+#stage{position:relative;aspect-ratio:16/9;background:#0c1d27;overflow:hidden;cursor:pointer;color:#fff;outline-offset:3px;user-select:none;-webkit-tap-highlight-color:transparent}
+.sc{position:absolute;inset:0;opacity:0;transition:opacity 1s ease;pointer-events:none}
+.sc.on{opacity:1}
+.im{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sc.on img.im,.sc.on .hlv,.sc.out img.im,.sc.out .hlv{animation:kb 18s ease-out forwards}
+.im.fit{object-fit:contain}
+.im.bgb{object-fit:cover;filter:blur(26px) brightness(.45);transform:scale(1.15);animation:none!important}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07)}}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px 16px 90px;color:#9fb8c4;background:repeating-linear-gradient(135deg,#10252f 0 14px,#13303c 14px 28px);border:2px dashed #3b6173;border-radius:12px}
+.ph b{color:#e3eef2;font-size:clamp(.9rem,2.2cqw,1.25rem)}
+.ph span{font-size:.85rem}
+.vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#sc-viz{background:#0e2230}
+#sc-viz svg{width:100%;height:100%}
+.t{transition:transform 1.4s ease-in,opacity 1.2s ease}
+#arch{transform-origin:400px 190px}
+.hit{fill:none;stroke:#ff6a5e;stroke-width:3;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:pu 1.6s ease-out infinite}
+.atk{transition:transform 1.9s cubic-bezier(.45,0,.85,.55),opacity .3s;opacity:0}
+.atk.fly{opacity:1}
+#boom{opacity:0;transform-box:fill-box;transform-origin:center}
+#boom.go{animation:bm .9s ease-out forwards}
+@keyframes bm{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes pu{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1);opacity:0}}
+.ttl{position:absolute;left:0;right:0;top:0;padding:18px 22px 40px;background:linear-gradient(rgba(5,15,22,.8),transparent);opacity:0;transition:opacity 1s;pointer-events:none;z-index:3}
+.ttl.on{opacity:1}
+.ttl h2{margin:0;max-width:min(56%,560px);font-size:clamp(1.05rem,2.6cqw,1.7rem);line-height:1.25;font-weight:800;letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.cap{position:absolute;left:14px;bottom:14px;max-width:min(64%,600px);background:rgba(8,20,28,.8);backdrop-filter:blur(4px);padding:12px 14px;border-radius:10px;opacity:0;overflow:hidden;transition:opacity .7s ease,height .35s ease;pointer-events:none;font-size:clamp(.78rem,1.55cqw,1rem);line-height:1.5;z-index:3}
+.cap.on{opacity:1}
+.cap .h{font-weight:800;color:#ffd23f;margin-bottom:6px}
+.cap p{margin:0 0 8px}.cap p:last-child{margin:0}
+.cap b{color:#ffd23f}
+.w{opacity:0;transition:opacity .45s ease}.w.in{opacity:1}
+.ctl{display:flex;align-items:center;gap:12px;margin-top:12px}
+.pg{flex:1;height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.pg i{display:block;height:100%;width:0;background:var(--red);transition:width .4s}
+button{font:inherit;font-weight:600;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hint{font-size:.85rem;color:var(--mut);margin:10px 0 0}
+footer{margin-top:28px;font-size:.82rem;color:var(--mut)}
+@container (max-width:700px){#stage{aspect-ratio:4/5}.cap{left:8px;right:8px;max-width:none;bottom:8px}#sc-viz svg{height:auto;margin-top:84px}.ttl h2{max-width:100%}.vid{object-fit:contain}}
+@media (prefers-reduced-motion:reduce){.sc,.w,.t,.cap,.ttl,.atk{transition:none!important}.sc.on img.im,.sc.on .hlv,.sc.out img.im,.sc.out .hlv,.hit,#boom.go{animation:none}.hlw{transition:none}.hl.run,.hl.run path{animation:none}.hl path{stroke-dashoffset:0}}
+
+#sc-cmp{touch-action:pan-y;cursor:ew-resize;--p:50%}
+#sc-cmp.on{pointer-events:auto}
+.cmpi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 50%;display:block;-webkit-user-drag:none;user-select:none}
+.cmpa{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.hdl{position:absolute;top:0;bottom:0;left:var(--p);width:0;border-left:2px solid #fff;box-shadow:0 0 6px rgba(0,0,0,.6)}
+.hdl i{position:absolute;top:50%;left:-22px;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:rgba(8,20,28,.85);border:2px solid #fff;color:#fff;font-style:normal;font-weight:700;font-size:15px;line-height:40px;text-align:center;letter-spacing:2px}
+.lab{position:absolute;top:14px;padding:5px 12px;border-radius:6px;background:rgba(8,20,28,.8);color:#fff;font-weight:700;font-size:clamp(.78rem,1.6cqw,1rem)}
+.lab.l{left:14px}.lab.r{right:14px}
+.hnt{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(8,20,28,.8);color:#fff;padding:6px 14px;border-radius:20px;font-size:clamp(.78rem,1.5cqw,.95rem);transition:opacity .4s;white-space:nowrap}
+.ttl.sm{padding:14px 18px 28px}
+.ttl.sm h2{font-size:clamp(.85rem,2cqw,1.2rem);font-weight:700}
+.vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:72px;height:72px;padding:0;border-radius:50%;background:rgba(8,20,28,.75);color:#fff;border:2px solid #fff;font-size:28px;pointer-events:auto;z-index:4}
+@media (prefers-reduced-motion:reduce){.sc.on img.im.zq,.sc.out img.im.zq{animation:none}.hnt{transition:none}}
