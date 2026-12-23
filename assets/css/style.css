@@ -111,18 +111,18 @@ figcaption{font:400 14px/1.6 var(--sans);color:var(--ink);padding-top:8px}cite{f
 .navbar-toggle i{position:relative;width:18px;height:2px;background:#999;transition:background .2s}.navbar-toggle i::before,.navbar-toggle i::after{content:"";position:absolute;left:0;width:18px;height:2px;background:inherit;top:-6px;transition:transform .3s,top .3s,background .2s}.navbar-toggle i::after{top:6px}
 .navbar-toggle:hover i{background:#9f224e}.navbar-toggle[aria-expanded=true] i{background:transparent}.navbar-toggle[aria-expanded=true] i::before,.navbar-toggle[aria-expanded=true] i::after{top:0;background:#999;transform:rotate(45deg)}.navbar-toggle[aria-expanded=true] i::after{transform:rotate(-45deg)}
 #topbar .logo{flex:none;width:171px}#topbar .logo img{display:block;width:100%;height:auto}
-#topbar form{margin-left:10px;width:150px;height:26px;display:flex;align-items:center;border:1px solid #ccc;border-radius:20px;padding:0 4px 0 12px}#topbar form:focus-within{border-color:#9f224e}
+#topbar form{margin-left:auto;width:150px;height:26px;display:flex;align-items:center;border:1px solid #ccc;border-radius:20px;padding:0 4px 0 12px}#topbar form:focus-within{border-color:#9f224e}
 #topbar input{flex:1;min-width:0;border:0;outline:0;background:none;font:400 12px var(--sans);color:#333;appearance:none}#topbar form button{width:24px;height:24px;display:grid;place-items:center}#topbar form svg{width:15px;stroke:currentColor;stroke-width:3;fill:none}
 #menu-box{position:fixed;z-index:11;left:0;top:var(--top);bottom:0;width:280px;max-width:86vw;background:#f4f4f4;color:#333;overflow-y:auto;overscroll-behavior:contain;transform:translateX(-101%);visibility:hidden;transition:transform .25s cubic-bezier(.7,1,.7,1),visibility 0s .25s}
 .menu-open #menu-box{transform:none;visibility:visible;transition-delay:0s}.menu-mask{position:fixed;inset:0;z-index:10;background:#0006;opacity:0;pointer-events:none;transition:opacity .25s}.menu-open .menu-mask{opacity:1;pointer-events:auto}
 #menu-box ul{list-style:none;margin:0;padding:0}#menu-box li a{display:block;font:700 16px/40px var(--sans);padding-left:20px;border-bottom:1px dotted #c3c3c3;color:#333;text-decoration:none}#menu-box li:is(.active,:hover) a,#menu-box li a:focus-visible{background:#9f224e;color:#fff}
 #menu-box .copy{background:#d0d0d0;color:#5c5c5c;padding:18px 20px 40px;font:400 14px/1.5 var(--sans)}#menu-box .copy p{margin:0 0 10px;font:inherit;color:inherit}#menu-box .copy a{color:#333;text-decoration:none}
 #menu-box li i{font:400 15px/1 vnexpress-icon;color:#999;margin-right:10px;display:inline-block;width:18px;text-align:center}#menu-box li:is(.active,:hover) i,#menu-box li a:focus-visible i{color:inherit}
-#topbar .tools{margin-left:auto;display:flex;align-items:center;gap:8px}
+#topbar .tools{margin-left:10px;display:flex;align-items:center;gap:8px}
 .tools a{position:relative;flex:none;height:26px;display:flex;align-items:center;justify-content:center;text-decoration:none}.tools a::after{content:"";position:absolute;inset:-9px -3px}.tools svg{fill:currentColor;stroke:none}
 .button-comments{margin-right:4px;padding:0 10px;gap:4px;border:1px solid #ccc;border-radius:20px;font:400 12px var(--sans);color:#9f224e}.button-comments:hover{border-color:#9f224e}.button-comments svg{width:12px}
 .share{width:26px;border-radius:50%;color:#fff}.share svg{width:15px}.share.fb{background:#1877f2}.share.tw{background:#000}.share.tw svg{width:13px}.share:hover{opacity:.85}
-@media(max-width:767px){#topbar form{display:none}}
+@media(max-width:767px){#topbar form{display:none}#topbar .tools{margin-left:auto}}
 @media(max-width:340px){#topbar .logo{width:118px}#topbar .tools{gap:4px}.button-comments{margin-right:0;padding:0 8px}}
 @media(min-width:341px) and (max-width:400px){#topbar .logo{width:136px}.tools{gap:6px}.button-comments{margin-right:0;padding:0 8px}}
 /* Khu bình luận dưới cuối bài: hệ thống VnExpress chèn nội dung vào COMMENTS BOX */

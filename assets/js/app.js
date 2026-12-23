@@ -69,9 +69,11 @@
     chapterBar(i, b.top);
   }
   const yOf = i => horizontal ? seg[i].read : parts[i].c.getBoundingClientRect().top + scrollY;
-  let leap; function to(y, far = 1, done) { Ship.set({ jump: true }); clearTimeout(leap); leap = setTimeout(() => Ship.set({ jump: false }), lenis ? clamp(1.2, 3.4, 1.2 + far * .45) * 1000 : 100); lenis ? lenis.scrollTo(y, { onComplete: done, duration: clamp(1.2, 3.4, 1.2 + far * .45), easing: gsap.parseEase('power2.inOut'), force: true }) : scrollTo(0, y); }
+  // aim: đích của chuyến bay đang dở; bài dài thêm giữa đường thì bay tiếp tới đích mới, người đọc tự cuộn thì thôi
+  let leap, aim = null; ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(n => addEventListener(n, () => { aim = null; }, { capture: true, passive: true }));
+  function to(target, far = 1, done) { const at = typeof target === 'function' ? target : () => target, y = at(); aim = { at, far, done }; Ship.set({ jump: true }); clearTimeout(leap); leap = setTimeout(() => Ship.set({ jump: false }), lenis ? clamp(1.2, 3.4, 1.2 + far * .45) * 1000 : 100); lenis ? lenis.scrollTo(y, { onComplete: () => { aim = null; done?.(); }, duration: clamp(1.2, 3.4, 1.2 + far * .45), easing: gsap.parseEase('power2.inOut'), force: true }) : scrollTo(0, y); }
   // đồ họa có thể tải xong giữa đường bay làm bài dài thêm: tới nơi thì chỉnh lại cho đúng mốc
-  const goTo = i => to(yOf(i), Math.abs(i - Math.max(0, now)), () => setTimeout(() => { const d = yOf(i) - scrollY; if (Math.abs(d) > 2 && Math.abs(d) < innerHeight) { lenis.scrollTo(yOf(i), { immediate: true, force: true }); py = scrollY; } }, 180));
+  const goTo = i => to(() => yOf(i), Math.abs(i - Math.max(0, now)), () => setTimeout(() => { const d = yOf(i) - scrollY; if (Math.abs(d) > 2 && Math.abs(d) < innerHeight) { lenis.scrollTo(yOf(i), { immediate: true, force: true }); py = scrollY; } }, 180));
 
   const mm = gsap.matchMedia();
   mm.add('(min-width:1024px)', () => {
@@ -79,7 +81,7 @@
     const st = ScrollTrigger.create({ trigger: scroller, start: 'top top', end: 'bottom bottom', onUpdate: s => draw(s.scroll()), onRefresh: s => draw(s.scroll()) });
     draw(scrollY);
     // ảnh tải xong làm bài dài thêm: giữ nguyên chỗ đang đọc
-    let q; const ro = new ResizeObserver(() => { clearTimeout(q); q = setTimeout(() => { const y = scrollY; let i = seg.findIndex(s => y < s.next); if (i < 0) i = seg.length - 1; const a = seg[i], off = Math.min(y, a.go) - a.read, tr = a.next > a.go ? Math.max(0, y - a.go) / (a.next - a.go) : 0; measure(); const b = seg[i], ny = tr ? b.go + tr * (b.next - b.go) : b.read + Math.min(off, b.over + b.hold); lenis?.resize(); if (Math.abs(ny - y) > 2) { lenis ? lenis.scrollTo(ny, { immediate: true, force: true }) : scrollTo(0, ny); py = scrollY; } ScrollTrigger.refresh(); draw(scrollY); }, 120); });
+    let q; const ro = new ResizeObserver(() => { clearTimeout(q); q = setTimeout(() => { if (aim && lenis) { measure(); lenis.resize(); ScrollTrigger.refresh(); to(aim.at, aim.far, aim.done); return; } const y = scrollY; let i = seg.findIndex(s => y < s.next); if (i < 0) i = seg.length - 1; const a = seg[i], off = Math.min(y, a.go) - a.read, tr = a.next > a.go ? Math.max(0, y - a.go) / (a.next - a.go) : 0; measure(); const b = seg[i], ny = tr ? b.go + tr * (b.next - b.go) : b.read + Math.min(off, b.over + b.hold); lenis?.resize(); if (Math.abs(ny - y) > 2) { lenis ? lenis.scrollTo(ny, { immediate: true, force: true }) : scrollTo(0, ny); py = scrollY; } ScrollTrigger.refresh(); draw(scrollY); }, 120); });
     parts.forEach(p => ro.observe(p.inner));
     return () => { ro.disconnect(); clearTimeout(q); st.kill(); horizontal = false; root.classList.remove('hz'); scroller.style.height = ''; gsap.set([track, ...parts.flatMap(p => [p.inner, p.bg])], { clearProps: 'all' }); parts.forEach(p => { p.shade.style.removeProperty('--dim'); }); };
   });
@@ -90,7 +92,7 @@
     tl.style.transform = v ? `translateY(${-v}px)` : ''; $$('#gl').forEach(e => { e.style.clipPath = v ? `inset(0 0 ${v}px 0)` : ''; }); $$('.shipsvg').forEach(e => { e.style.visibility = v ? 'hidden' : ''; }); });
 
   /* Header: nút Bình luận cuộn xuống khu bình luận; nút chia sẻ mở cửa sổ Facebook, X với địa chỉ trang */
-  $('.button-comments').onclick = e => { e.preventDefault(); const y = () => $('#box_comment').getBoundingClientRect().top + scrollY; to(y(), 6 - Math.max(0, now), () => lenis.scrollTo(y(), { force: true })); };
+  $('.button-comments').onclick = e => { e.preventDefault(); const y = () => $('#box_comment').getBoundingClientRect().top + scrollY; to(y, 6 - Math.max(0, now), () => lenis.scrollTo(y(), { force: true })); };
   $$('[data-share]').forEach(a => { a.onclick = e => { e.preventDefault(); const u = encodeURIComponent(location.href.split('#')[0]); window.open(a.dataset.share === 'fb' ? `${a.href}?u=${u}` : `${a.href}?text=${encodeURIComponent(document.title)}&url=${u}`, '_blank', 'width=700,height=450,noopener'); }; });
 
   /* Vận tốc cuộn -> phi thuyền tăng tốc, nghiêng cánh */
