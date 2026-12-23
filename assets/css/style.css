@@ -1,11 +1,13 @@
 :root{--serif:Merriweather,Georgia,serif;--sans:Arial,Helvetica,sans-serif;--tl:62px;--gut:clamp(20px,6vw,104px);--col:720px;--top:63px}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%;background:#fff;color-scheme:dark}
-body{margin:0;font:18px/1.6 var(--sans);overflow-x:clip;color:#fff;-webkit-font-smoothing:antialiased}
-h1,h2,h3,p,figure,ul{margin:0;padding:0}ul{list-style:none}
-button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}
+html{-webkit-text-size-adjust:100%;background:#fff}
+body{margin:0;font:18px/1.6 var(--sans);overflow-x:clip;color:#222;-webkit-font-smoothing:antialiased}
+/* chỉ áp cho phần của bài, để không đè lên khung bình luận do hệ thống chèn vào */
+:where(#topbar,#menu-box,#scroller,#bar,#tl,#box,.skip,.shipsvg){color:#fff;color-scheme:dark}
+:where(#topbar,#menu-box,#scroller,#bar,#tl,#box,.skip,.shipsvg) :is(h1,h2,h3,p,figure,ul){margin:0;padding:0}:where(#topbar,#menu-box,#scroller,#bar,#tl,#box,.skip,.shipsvg) ul,ul:where(#topbar,#menu-box,#scroller,#bar,#tl,#box,.skip,.shipsvg){list-style:none}
+:where(#topbar,#menu-box,#scroller,#bar,#tl,#box,.skip,.shipsvg) :is(button,input){font:inherit;color:inherit}button{cursor:pointer}:where(#topbar,#menu-box,#scroller,#bar,#tl,#box,.skip,.shipsvg) a,a:where(#topbar,#menu-box,#scroller,#bar,#tl,#box,.skip,.shipsvg){color:inherit}
 :focus-visible{outline:3px solid var(--acc,#fff);outline-offset:3px}
-svg{fill:none;stroke:currentColor;stroke-width:2}
+:where(#topbar,#menu-box,#scroller,#bar,#tl,#box,.skip,.shipsvg) svg,svg:where(#topbar,#menu-box,#scroller,#bar,#tl,#box,.skip,.shipsvg){fill:none;stroke:currentColor;stroke-width:2}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .skip{position:fixed;z-index:20;left:16px;top:-80px;background:#fff;color:#111;padding:12px 18px}.skip:focus{top:16px}
 
@@ -27,9 +29,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2}
 .inner{position:relative}
 .hero{min-height:100svh;display:flex;align-items:flex-end;padding:96px var(--gut) calc(var(--tl) + 44px)}
 .hero time{display:block;font:700 clamp(19px,1.7vw,26px)/1.2 var(--sans);color:var(--acc);margin-bottom:16px;font-variant-numeric:tabular-nums}
-h1,h2{font-family:var(--serif);font-weight:700;line-height:1.26;letter-spacing:-.01em;text-wrap:balance}
-h1{font-size:clamp(36px,5.1vw,88px)}h2{font-size:clamp(29px,3.7vw,64px)}
-h3{font:700 clamp(21px,1.75vw,27px)/1.35 var(--serif)}
+:where(#topbar,#menu-box,#scroller,#bar,#tl,#box,.skip,.shipsvg) :is(h1,h2){font-family:var(--serif);font-weight:700;line-height:1.26;letter-spacing:-.01em;text-wrap:balance}
+:where(#topbar,#menu-box,#scroller,#bar,#tl,#box,.skip,.shipsvg) h1{font-size:clamp(36px,5.1vw,88px)}:where(#topbar,#menu-box,#scroller,#bar,#tl,#box,.skip,.shipsvg) h2{font-size:clamp(29px,3.7vw,64px)}
+:where(#topbar,#menu-box,#scroller,#bar,#tl,#box,.skip,.shipsvg) h3{font:700 clamp(21px,1.75vw,27px)/1.35 var(--serif)}
 .lead{max-width:62ch;margin-top:24px;font-size:clamp(17px,1.25vw,20px);line-height:1.65}
 .hint{margin-top:28px;background:none;border:0;padding:10px 0;display:flex;gap:12px;align-items:center;font-weight:700}.hint svg,.go svg{width:22px;transition:transform .3s}
 .hint svg{transform:rotate(90deg)}.go{display:inline-flex;align-items:center;gap:14px;background:var(--acc);color:var(--bg);border:0;font-weight:700;padding:14px 28px;min-height:50px;border-radius:99px}.go:hover svg{transform:translateX(5px)}
