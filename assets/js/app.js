@@ -37,7 +37,7 @@
 
   // Thanh tên chương trên điện thoại, cũng là chỗ đậu của phi thuyền khi đang đọc
   const bar = $('#bar'), names = chs.map(c => $('h1,h2', c).textContent);
-  function chapterBar(i, y) { bar.classList.toggle('in', y < -innerHeight * .45); if (bar.dataset.i !== String(i)) { bar.dataset.i = i; bar.firstChild.textContent = names[i]; const s = getComputedStyle(chs[i]); bar.style.background = s.getPropertyValue('--bg'); bar.style.color = s.getPropertyValue('--ink'); } }
+  function chapterBar(i, y) { bar.classList.toggle('in', y < -innerHeight * .45 && scroller.getBoundingClientRect().bottom > 120); if (bar.dataset.i !== String(i)) { bar.dataset.i = i; bar.firstChild.textContent = names[i]; const s = getComputedStyle(chs[i]); bar.style.background = s.getPropertyValue('--bg'); bar.style.color = s.getPropertyValue('--ink'); } }
 
   /* Máy tính: lăn dọc -> đọc hết chương (cuộn trong) -> trượt ngang sang chương sau */
   function measure() {
@@ -85,6 +85,14 @@
   });
   mm.add('(max-width:1023.98px)', () => { const st = ScrollTrigger.create({ start: 0, end: 'max', onUpdate: drawV, onRefresh: drawV }); drawV(); return () => st.kill(); });
 
+  /* Hết bài: dòng thời gian cuộn lên theo bài để lộ khu bình luận, phi thuyền không bay đè lên khu này */
+  let out = 0; gsap.ticker.add(() => { const v = Math.max(0, Math.round(innerHeight - scroller.getBoundingClientRect().bottom)); if (v === out) return; out = v;
+    tl.style.transform = v ? `translateY(${-v}px)` : ''; $$('#gl').forEach(e => { e.style.clipPath = v ? `inset(0 0 ${v}px 0)` : ''; }); $$('.shipsvg').forEach(e => { e.style.visibility = v ? 'hidden' : ''; }); });
+
+  /* Header: nút Bình luận cuộn xuống khu bình luận; nút chia sẻ mở cửa sổ Facebook, X với địa chỉ trang */
+  $('.button-comments').onclick = e => { e.preventDefault(); const y = () => $('#box_comment').getBoundingClientRect().top + scrollY; to(y(), 6 - Math.max(0, now), () => lenis.scrollTo(y(), { force: true })); };
+  $$('[data-share]').forEach(a => { a.onclick = e => { e.preventDefault(); const u = encodeURIComponent(location.href.split('#')[0]); window.open(a.dataset.share === 'fb' ? `${a.href}?u=${u}` : `${a.href}?text=${encodeURIComponent(document.title)}&url=${u}`, '_blank', 'width=700,height=450,noopener'); }; });
+
   /* Vận tốc cuộn -> phi thuyền tăng tốc, nghiêng cánh */
   // Hướng bay theo chiều cuộn gần nhất: chỉ đổi khi cuộn ngược quá 6% màn hình, ngừng cuộn thì giữ nguyên
   let py = scrollY, turn = 0, dir = 1; gsap.ticker.add(() => { const y = scrollY, d = (y - py) / innerHeight; py = y; turn = d * dir < 0 ? turn + Math.abs(d) : d ? 0 : turn; if (turn > .06) { dir = -dir; turn = 0; Ship.set({ dir }); } vel += (clamp(-1, 1, d * 14) - vel) * .15; const s = horizontal && seg.find(s => y < s.next), fly = s ? y > s.go : false; Ship.set({ vel: vel * (horizontal ? (fly ? 1 : .22) : .5) }); });
@@ -92,7 +100,7 @@
   /* Điều hướng */
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const i = chs.findIndex(c => '#' + c.id === a.getAttribute('href')); if (i < 0) return; e.preventDefault(); setUrl(i, true); goTo(i); });
   addEventListener('popstate', () => { const i = chs.findIndex(c => '#' + c.id === location.hash); if (i >= 0 || !location.hash) goTo(Math.max(0, i)); });
-  addEventListener('keydown', e => { if (!horizontal || e.altKey || e.metaKey || e.ctrlKey || e.target.closest('input,textarea,.gal,dialog,#menu-box')) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); goTo(clamp(0, 6, now + d)); } });
+  addEventListener('keydown', e => { if (!horizontal || e.altKey || e.metaKey || e.ctrlKey || e.target.closest('input,textarea,.gal,dialog,#menu-box,#box_comment')) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); goTo(clamp(0, 6, now + d)); } });
   // Tab tới phần tử ngoài khung nhìn: đưa bài tới đúng chỗ
   document.addEventListener('focusin', e => { if (!horizontal || !e.target.matches(':focus-visible')) return; const i = parts.findIndex(p => p.inner.contains(e.target)); if (i < 0) return; const top = e.target.getBoundingClientRect().top - parts[i].inner.getBoundingClientRect().top; const y = seg[i].read + clamp(0, seg[i].over, top - H * .35); const r = e.target.getBoundingClientRect(); if (r.top < 40 || r.bottom > H - 90 || r.left < 0 || r.left > W) lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); });
   $('[data-hint]').onclick = () => to(horizontal ? seg[0].read + seg[0].over : $('.brief').getBoundingClientRect().top + scrollY);
