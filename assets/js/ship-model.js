@@ -7,7 +7,7 @@ function buildShip() {
   let sd = 11; const R = (a = 0, b = 1) => a + (b - a) * ((sd = sd * 16807 % 2147483647) / 2147483647);
   const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t; };
   const std = (color, metalness, roughness, o) => new T.MeshStandardMaterial({ color, metalness, roughness, ...o });
-  const white = std(WHITE, .02, .55), black = std(BLACK, .1, .62), grey = std(GREY, .15, .5), bell = std('#33363c', .65, .42, { side: T.DoubleSide }), glass = std('#1c2530', .5, .12), hot = new T.MeshBasicMaterial({ color: '#cfe6ff' });
+  const white = std(WHITE, .02, .55), black = std(BLACK, .1, .62), grey = std(GREY, .15, .5), bell = std('#33363c', .65, .42, { side: T.DoubleSide }), hot = new T.MeshBasicMaterial({ color: '#cfe6ff' });
   const add = (g, m, p = G) => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
   // Lớp gạch chịu nhiệt: lưới mảnh và vài ô ngả màu
   const tiles = (x, w, h, step, n) => {
@@ -90,7 +90,7 @@ function buildShip() {
   nozzle(-2.04, .3, 0, .17, .44, -.12); nozzle(-2.04, -.06, .235, .17, .42, -.04); nozzle(-2.04, -.06, -.235, .17, .42, -.04);
   for (const s of [1, -1]) {
     // cụm động cơ phụ hai bên gốc đuôi
-    const pod = new T.SphereGeometry(1, 40, 28), P = pod.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), k = x < 0 ? .78 + .22 * Math.sqrt(1 - x * x) : 1, y = P.getY(i), z = P.getZ(i), q = Math.hypot(y, z) || 1, r = x < 0 ? Math.min(1, Math.sqrt(1 - Math.min(1, x * x) ** 4)) * lerp(1, .86, -x) : q; P.setXYZ(i, x, y / q * r, z / q * r); } pod.computeVertexNormals();
+    const pod = new T.SphereGeometry(1, 40, 28), P = pod.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), q = Math.hypot(y, z) || 1, r = x < 0 ? Math.min(1, Math.sqrt(1 - Math.min(1, x * x) ** 4)) * lerp(1, .86, -x) : q; P.setXYZ(i, x, y / q * r, z / q * r); } pod.computeVertexNormals();
     const o = add(pod, white); o.scale.set(.66, .235, .225); o.position.set(-1.6, .4, s * .3); o.rotation.z = -.05;
     const b = add(new T.TorusGeometry(.222, .017, 8, 40), black); b.rotation.y = PI / 2; b.position.set(-1.4, .4, s * .3);
     const e = add(new T.CylinderGeometry(.075, .085, .2, 28), white); e.rotation.z = PI / 2; e.position.set(-2.2, .3, s * .42); for (let i = 0; i < 3; i++) { const q = add(new T.CylinderGeometry(.018, .018, .012, 14), black); q.rotation.x = PI / 2; q.position.set(-2.14 - i * .055, .3, s * .502); }

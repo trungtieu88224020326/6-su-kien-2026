@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Cây cầu 19 km mất một vòm</title>
-<meta name="claude:search" content="Trình chiếu tương tác về chiến dịch Ukraine đánh sập cầu Crimea (cầu Kerch) tháng 11/2026: đồ họa mặt cắt cầu với vòm cầu đổ sập, video khoảnh khắc tập kích, ảnh cầu sập và ảnh vệ tinh trượt so sánh trước và sau. Bấm để xem từng bước. Bản demo.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -122,7 +121,7 @@ WEBP.vid='UklGRlh5EgBXRUJQVlA4WAoAAAASAAAAfwIAZwEAQU5JTQYAAAAAAAAAAQBBTk1GtgwAAA
 var SC=[['sap','Ảnh: Cầu Crimea sập'],['cmp','Ảnh trượt: Cầu Crimea trước và sau khi bị tập kích'],['vid','Video: Khoảnh khắc cầu Crimea bị tập kích']];
 var st=$('stage');
 function vsrc(b){try{var bin=atob(b),n=bin.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([u],{type:'video/mp4'}));}catch(e){return 'data:video/mp4;base64,'+b;}}
-var VURL={vid:''},VFB={};
+var VFB={};
 function useWebp(k){var f=VFB[k];if(!f||f.mode=='webp'||RM)return;f.mode='webp';f.v.pause();f.v.style.display='none';f.img.style.display='';if(f.on)startWebp(k);}
 function startWebp(k){var f=VFB[k];f.img.removeAttribute('src');void f.img.offsetWidth;f.img.src='data:image/webp;base64,'+WEBP[k];}
 function playTry(k){var f=VFB[k],v=f.v;clearTimeout(f.wd);
@@ -132,7 +131,7 @@ function playTry(k){var f=VFB[k],v=f.v;clearTimeout(f.wd);
 SC.forEach(function(s){var k0=s[0],d=document.createElement('div');d.className='sc';d.id='sc-'+k0;
  if(VID[k0]){d.innerHTML='<video class="vid" muted playsinline preload="auto" aria-label="'+s[1]+'" poster="'+PST[k0]+'"'+(k0=='gif'?' loop':'')+(RM?' controls':'')+'></video><img class="vid" alt="'+s[1]+'" style="display:none">';
   var v=d.firstChild;VFB[k0]={v:v,img:d.lastChild,mode:'video',on:0};v.muted=true;v.defaultMuted=true;
-  var tries=[];if(VURL[k0])tries.push(function(){return VURL[k0]});tries.push(function(){return vsrc(VID[k0])});tries.push(function(){return 'data:video/mp4;base64,'+VID[k0]});
+  var tries=[];tries.push(function(){return vsrc(VID[k0])});tries.push(function(){return 'data:video/mp4;base64,'+VID[k0]});
   var ti=0;(function(k,v,tries){function nx(){if(ti<tries.length){v.src=tries[ti++]();v.load();if(VFB[k].on&&!RM)playTry(k);}else useWebp(k);}v.addEventListener('error',nx);nx();})(k0,v,tries);}
  else if(k0=='cmp'){d.innerHTML='<img class="cmpi" alt="Ảnh vệ tinh cầu Crimea sau khi bị tập kích" src="'+IMG.cmpB+'"><img class="cmpi cmpa" alt="Ảnh vệ tinh cầu Crimea trước khi bị tập kích" src="'+IMG.cmpA+'"><span class="lab l">Trước</span><span class="lab r">Sau</span><div class="hdl" aria-hidden="true"><i>\u2039 \u203A</i></div><span class="hnt" id="hnt">Kéo để so sánh</span>';}
  else d.innerHTML=IMG[k0]?(FIT[k0]?'<img class="im bgb" alt="" src="'+IMG[k0]+'">':'')+'<img class="im'+(FIT[k0]?' fit':'')+'" alt="'+s[1]+'" src="'+IMG[k0]+'">':'<div class="ph"><b>'+s[1]+'</b><span>Placeholder</span></div>';
